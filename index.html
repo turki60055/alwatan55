@@ -13,6 +13,9 @@
   <!-- مكتبة Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   
+  <!-- مكتبة التحكم في مشغل SoundCloud الرسمي -->
+  <script src="https://w.soundcloud.com/player/api.js"></script>
+  
   <!-- إعدادات ألوان وخطوط Tailwind المخصصة -->
   <script>
     tailwind.config = {
@@ -304,21 +307,21 @@
     </div>
   </header>
 
-  <!-- عنصر الصوت الرسمي للنشيد الوطني السعودي (غناء واضح مع الموسيقى الرسمية) -->
-  <audio id="saudi-anthem-audio" preload="auto" loop playsinline>
-    <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c9/Saudi_Arabian_National_Anthem_%28vocal%29.ogg/Saudi_Arabian_National_Anthem_%28vocal%29.ogg.mp3" type="audio/mpeg">
-    <source src="https://upload.wikimedia.org/wikipedia/commons/c/c9/Saudi_Arabian_National_Anthem_%28vocal%29.ogg" type="audio/ogg">
-    <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9e/National_anthem_of_Saudi_Arabia.ogg/National_anthem_of_Saudi_Arabia.ogg.mp3" type="audio/mpeg">
-  </audio>
-
-  <!-- شريط تفاعلي يظهر لتفعيل الصوت بلمسة واحدة إذا حظر المتصفح التشغيل التلقائي -->
-  <div id="audio-unlock-banner" class="relative z-30 bg-gradient-to-l from-saudi-gold via-amber-400 to-yellow-500 text-[#06150E] px-4 py-2.5 text-center shadow-lg">
-    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-black">
-      <span>🇸🇦 استمع للنشيد الوطني السعودي الرسمي «سارعي للمجد والعلياء» بصوتٍ واضح مع الموسيقى</span>
-      <button onclick="startNationalAnthem(true)" class="bg-[#06150E] text-saudi-goldLight px-4 py-1.5 rounded-full text-xs font-extrabold shadow hover:scale-105 transition-transform">
-        ▶️ اضغط هنا لتشغيل النشيد الوطني
-      </button>
+  <!-- مشغل SoundCloud المدمج للرابط المطلوب -->
+  <div id="sc-player-wrapper" class="fixed bottom-4 right-4 z-40 w-72 sm:w-80 rounded-2xl overflow-hidden shadow-2xl border border-saudi-gold/50 bg-[#06150E]/95 backdrop-blur-md transition-all duration-300">
+    <div class="flex items-center justify-between px-3 py-1.5 bg-saudi-green/40 border-b border-saudi-gold/30 text-[11px] font-bold text-saudi-goldLight">
+      <span>🎵 الصوت الوطني المُختار</span>
+      <button onclick="document.getElementById('sc-player-wrapper').classList.toggle('translate-y-[85%]')" class="text-white/80 hover:text-white px-1.5">تصغير/إظهار</button>
     </div>
+    <iframe
+      id="sc-anthem-iframe"
+      width="100%"
+      height="110"
+      scrolling="no"
+      frameborder="no"
+      allow="autoplay; encrypted-media"
+      src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/xfbuhqojfcsx/sets/mvzptupapiib%3Fsi%3D1d46f16e984e425b872c4a3b3183ebcc&color=%23006C35&auto_play=true&buying=false&liking=false&download=false&sharing=false&show_artwork=true&show_comments=false&show_playcount=false&show_user=false&hide_related=true&visual=false">
+    </iframe>
   </div>
 
   <!-- المحتوى الرئيسي -->
@@ -957,124 +960,77 @@
   <!-- المنطق البرمجي التفاعلي للموقع -->
   <script>
     // ==========================================
-    // 0. تشغيل النشيد الوطني السعودي الرسمي (صوت إنشاد واضح مع الموسيقى الرسمية + بديل احتياطي)
+    // 0. تشغيل رابط SoundCloud المرفق مباشرة عند فتح الموقع تلقائياً
     // ==========================================
     let isAnthemPlaying = false;
-    let fallbackSynthActive = false;
-    let synthAudioCtx = null;
-    let synthTimer = null;
-    const anthemAudio = document.getElementById('saudi-anthem-audio');
+    let scWidget = null;
+    let autoPlayRetryTimer = null;
 
     function updateAnthemUI(playing) {
       const icon = document.getElementById('anthem-icon');
       const bars = document.getElementById('anthem-bars');
-      const banner = document.getElementById('audio-unlock-banner');
       if (icon) icon.textContent = playing ? '🔊' : '🔇';
       if (bars) bars.style.opacity = playing ? '1' : '0.25';
-      if (playing && banner) banner.classList.add('hidden');
     }
 
-    // لحن النشيد الوطني السعودي الرسمي كبديل احتياطي فوري إذا حُجب الرابط الخارجي في الشبكة
-    const anthemMelodyNotes = [
-      { f: 392.00, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 440.00, d: 0.45 }, { f: 392.00, d: 0.45 },
-      { f: 523.25, d: 0.90 }, { f: 493.88, d: 0.90 },
-      { f: 392.00, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 440.00, d: 0.45 }, { f: 392.00, d: 0.45 },
-      { f: 587.33, d: 0.90 }, { f: 523.25, d: 0.90 },
-      { f: 392.00, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 783.99, d: 0.90 }, { f: 659.25, d: 0.90 },
-      { f: 523.25, d: 0.45 }, { f: 493.88, d: 0.45 }, { f: 440.00, d: 0.90 },
-      { f: 698.46, d: 0.45 }, { f: 698.46, d: 0.45 }, { f: 659.25, d: 0.90 }, { f: 523.25, d: 0.90 },
-      { f: 587.33, d: 0.90 }, { f: 523.25, d: 1.30 }
-    ];
+    function initSoundCloudPlayer() {
+      const iframeElement = document.getElementById('sc-anthem-iframe');
+      if (!iframeElement || typeof SC === 'undefined') return;
 
-    function startFallbackOrchestra(userInitiated) {
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!synthAudioCtx) synthAudioCtx = new AudioContextClass();
-        if (synthAudioCtx.state === 'suspended') synthAudioCtx.resume();
+      scWidget = SC.Widget(iframeElement);
 
-        fallbackSynthActive = true;
+      scWidget.bind(SC.Widget.Events.READY, () => {
+        scWidget.setVolume(100);
+        scWidget.play();
+        
+        // محاولات متكررة لضمان بدء التشغيل التلقائي فور جاهزية المشغل
+        let attempts = 0;
+        clearInterval(autoPlayRetryTimer);
+        autoPlayRetryTimer = setInterval(() => {
+          attempts++;
+          if (isAnthemPlaying || attempts > 12) {
+            clearInterval(autoPlayRetryTimer);
+            return;
+          }
+          scWidget.setVolume(100);
+          scWidget.play();
+        }, 600);
+      });
+
+      scWidget.bind(SC.Widget.Events.PLAY, () => {
         isAnthemPlaying = true;
+        clearInterval(autoPlayRetryTimer);
         updateAnthemUI(true);
+      });
 
-        let noteIndex = 0;
-        function playNextNote() {
-          if (!fallbackSynthActive) return;
-          const note = anthemMelodyNotes[noteIndex];
-          const now = synthAudioCtx.currentTime;
-
-          const osc = synthAudioCtx.createOscillator();
-          const subOsc = synthAudioCtx.createOscillator();
-          const gain = synthAudioCtx.createGain();
-
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(note.f, now);
-          subOsc.type = 'sine';
-          subOsc.frequency.setValueAtTime(note.f / 2, now);
-
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(0.24, now + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + note.d * 0.95);
-
-          osc.connect(gain);
-          subOsc.connect(gain);
-          gain.connect(synthAudioCtx.destination);
-
-          osc.start(now);
-          subOsc.start(now);
-          osc.stop(now + note.d);
-          subOsc.stop(now + note.d);
-
-          noteIndex = (noteIndex + 1) % anthemMelodyNotes.length;
-          synthTimer = setTimeout(playNextNote, note.d * 1000);
-        }
-        playNextNote();
-
-        if (userInitiated) {
-          showToast('النشيد الوطني السعودي 🇸🇦', 'سارعي للمجد والعلياء.. مجّدي لخالق السماء');
-        }
-      } catch (e) {
+      scWidget.bind(SC.Widget.Events.PAUSE, () => {
         isAnthemPlaying = false;
         updateAnthemUI(false);
-      }
+      });
+
+      scWidget.bind(SC.Widget.Events.FINISH, () => {
+        scWidget.seekTo(0);
+        scWidget.play();
+      });
     }
 
     function startNationalAnthem(userInitiated = false) {
-      if (anthemAudio) {
-        anthemAudio.muted = false;
-        anthemAudio.volume = 1.0;
-        const playPromise = anthemAudio.play();
-
-        if (playPromise !== undefined) {
-          playPromise.then(() => {
-            isAnthemPlaying = true;
-            fallbackSynthActive = false;
-            updateAnthemUI(true);
-            if (userInitiated) {
-              showToast('النشيد الوطني السعودي 🇸🇦', 'سارعي للمجد والعلياء.. صوت واضح مع الموسيقى الرسمية');
-            }
-          }).catch(() => {
-            if (userInitiated) {
-              // إذا تعذر تحميل الملف الخارجي بسبب الشبكة، شغّل النسخة المدمجة فوراً
-              startFallbackOrchestra(true);
-            } else {
-              isAnthemPlaying = false;
-              updateAnthemUI(false);
-              const banner = document.getElementById('audio-unlock-banner');
-              if (banner) banner.classList.remove('hidden');
-            }
-          });
-          return;
+      if (scWidget) {
+        scWidget.setVolume(100);
+        scWidget.play();
+        isAnthemPlaying = true;
+        updateAnthemUI(true);
+        if (userInitiated) {
+          showToast('تم تشغيل الصوت 🇸🇦', 'يعمل الآن المقطع الصوتي المختار.');
         }
       }
-      if (userInitiated) startFallbackOrchestra(true);
     }
 
     function stopNationalAnthem() {
-      if (anthemAudio) {
-        anthemAudio.pause();
+      clearInterval(autoPlayRetryTimer);
+      if (scWidget) {
+        scWidget.pause();
       }
-      fallbackSynthActive = false;
-      if (synthTimer) clearTimeout(synthTimer);
       isAnthemPlaying = false;
       updateAnthemUI(false);
     }
@@ -1082,22 +1038,25 @@
     function toggleNationalAnthem() {
       if (isAnthemPlaying) {
         stopNationalAnthem();
-        showToast('تم إيقاف النشيد الوطني', 'يمكنك إعادة تشغيله في أي وقت من الزر العلوي.');
+        showToast('تم إيقاف الصوت', 'يمكنك إعادة تشغيله في أي وقت من الزر العلوي.');
       } else {
         startNationalAnthem(true);
       }
     }
 
-    // محاولة التشغيل التلقائي فور فتح الموقع أو عند أول لمسة/نقر على الجوال
+    // التشغيل التلقائي المباشر عند الفتح وعند أي حركة أو لمسة على الشاشة
     function setupAutoAnthemOnOpen() {
-      startNationalAnthem(false);
+      initSoundCloudPlayer();
 
-      const unlockEvents = ['click', 'touchstart', 'keydown'];
+      const unlockEvents = ['click', 'touchstart', 'touchend', 'pointerdown', 'keydown', 'scroll'];
       const unlockHandler = () => {
-        if (!isAnthemPlaying) {
-          startNationalAnthem(true);
+        if (!isAnthemPlaying && scWidget) {
+          scWidget.setVolume(100);
+          scWidget.play();
         }
-        unlockEvents.forEach(ev => window.removeEventListener(ev, unlockHandler));
+        if (isAnthemPlaying) {
+          unlockEvents.forEach(ev => window.removeEventListener(ev, unlockHandler));
+        }
       };
 
       unlockEvents.forEach(ev => window.addEventListener(ev, unlockHandler, { passive: true }));
