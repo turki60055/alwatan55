@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>يامَال العِز - مبادرة اعتزاز | الإدارة العامة للتعليم بمنطقة نجران</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Tajawal, Cairo, Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            saudiGreen: '#006C35',
+            saudiEmerald: '#013220',
+            saudiDark: '#031c13',
+            saudiGold: '#D4AF37',
+            saudiGoldLight: '#F3E5AB',
+            desertSand: '#C2B280',
+            desertOlive: '#4B5320',
+          },
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+            amiri: ['Amiri', 'serif'],
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'shimmer': 'shimmer 3s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-12px)' },
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '200% center' },
+              '100%': { backgroundPosition: '-200% center' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* أنماط مخصصة للهوية العسكرية السعودية والتمويه */
+    body {
+      font-family: 'Tajawal', 'Cairo', sans-serif;
+      background-color: #02140d;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* خلفية التمويه العسكري السعودي الرقمي والصحراوي (SVG Pattern) */
+    .camo-bg-dark {
+      background-color: #021810;
+      background-image: url("data:image/svg+xml,%3Csvg width='160' height='160' viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M0 0h40v20H20v20H0V0zm80 20h40v40h-20V40H80V20zm-40 60h40v20H60v20H40V80zm80 40h40v40h-40v-40z' fill='%23006C35' fill-opacity='0.09'/%3E%3Cpath d='M40 20h40v20H60v20H40V20zm80 60h40v20h-20v20h-20V80zM0 100h40v40H20v-20H0v-20zm80 40h40v20H80v-20z' fill='%23D4AF37' fill-opacity='0.05'/%3E%3Cpath d='M20 40h20v40H0V60h20V40zm100-40h40v20h-20v20h-20V0zM60 120h20v40H40v-20h20v-20z' fill='%23013220' fill-opacity='0.28'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .camo-card-desert {
+      background-color: #06281b;
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10h30v15H25v15H10V10zm60 15h30v30H85V40H70V25zM25 65h35v15H45v15H25V65zm65 25h25v25H90V90z' fill='%23C2B280' fill-opacity='0.07'/%3E%3Cpath d='M45 15h25v20H55v10H45V15zm-35 75h25v20H10V90zm65-15h20v20H75V75z' fill='%23006C35' fill-opacity='0.14'/%3E%3C/svg%3E");
+    }
+
+    /* تأثيرات زجاجية فاخرة */
+    .glass-panel {
+      background: rgba(3, 32, 21, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(6, 46, 31, 0.85), rgba(2, 22, 14, 0.92));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card:hover {
+      border-color: #D4AF37;
+      transform: translateY(-6px);
+      box-shadow: 0 18px 40px -10px rgba(0, 108, 53, 0.45), 0 0 20px rgba(212, 175, 55, 0.2);
+    }
+
+    /* النص الذهبي المتلألئ */
+    .gold-gradient-text {
+      background: linear-gradient(90deg, #D4AF37 0%, #FFF3B0 35%, #D4AF37 65%, #AA8215 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shimmer 4s linear infinite;
+    }
+
+    /* تأثير الظهور عند التمرير */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal-section.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* بطاقات قطاعات القوات المسلحة ثلاثية الأبعاد (Flip / Expand) */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.75s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card:hover .flip-card-inner,
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 1.25rem;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* سارية العلم */
+    .flag-pole {
+      background: linear-gradient(90deg, #8c6d1f 0%, #f5df8d 45%, #b89228 80%, #5c460e 100%);
+      box-shadow: 4px 0 15px rgba(0, 0, 0, 0.6);
+    }
+
+    /* شريط التمرير المخصص */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #01180f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #006C35, #D4AF37);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="camo-bg-dark selection:bg-saudiGold selection:text-saudiDark">
+
+  <!-- كانفاس الجزيئات الذهبية والخضراء التفاعلية في الخلفية -->
+  <canvas id="particles-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-65"></canvas>
+
+  <!-- إشعار منبثق (Toast Notification) بديل أنيق لـ alert -->
+  <div id="toast-container" class="fixed bottom-6 left-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- الشريط العلوي (Header) بهوية مبادرة اعتزاز ووزارة التعليم -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-saudiGold/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-24">
+        
+        <!-- شعار وزارة التعليم الرسمي + شعار مبادرة اعتزاز في شارة أنيقة عالية التباين -->
+        <div class="flex items-center gap-3 sm:gap-4">
+          <div onclick="window.scrollTo({top:0, behavior:'smooth'})" class="cursor-pointer bg-white/95 backdrop-blur-md px-3.5 sm:px-5 py-2 rounded-2xl border border-saudiGold/50 shadow-lg hover:shadow-saudiGold/20 transition-all flex items-center gap-3 sm:gap-4 group">
+            
+            <!-- شعار وزارة التعليم الرسمي المطابق للصورة المرفقة بدقة متناهية -->
+            <div class="flex flex-col items-center justify-center">
+              <!-- قوس الكتاب المفتوح: 3 صفوف منحنية من الدوائر الفيروزية المتدرجة -->
+              <svg class="w-24 sm:w-28 h-10 sm:h-11" viewBox="0 0 180 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار وزارة التعليم">
+                <!-- الجناح الأيسر - الصف العلوي (أكبر الدوائر، فيروزي داكن #008B7D) -->
+                <circle cx="14" cy="14" r="6.8" fill="#008B7D"/>
+                <circle cx="31" cy="16" r="6.3" fill="#008F81"/>
+                <circle cx="47" cy="20" r="5.7" fill="#009485"/>
+                <circle cx="62" cy="26" r="5.0" fill="#009989"/>
+                <circle cx="76" cy="33" r="4.3" fill="#009E8E"/>
+                
+                <!-- الجناح الأيسر - الصف الأوسط (فيروزي متوسط #009E8E) -->
+                <circle cx="14" cy="31" r="5.8" fill="#009687"/>
+                <circle cx="31" cy="33" r="5.3" fill="#009B8C"/>
+                <circle cx="47" cy="37" r="4.7" fill="#00A191"/>
+                <circle cx="62" cy="42" r="4.1" fill="#00A696"/>
+                <circle cx="76" cy="48" r="3.5" fill="#00AC9B"/>
+
+                <!-- الجناح الأيسر - الصف السفلي (فيروزي فاتح #00B5A3) -->
+                <circle cx="14" cy="47" r="4.9" fill="#00A696"/>
+                <circle cx="31" cy="49" r="4.4" fill="#00AC9B"/>
+                <circle cx="47" cy="53" r="3.9" fill="#00B1A0"/>
+                <circle cx="62" cy="58" r="3.4" fill="#00B5A3"/>
+
+                <!-- عمود المنتصف (عمود الكتاب) -->
+                <circle cx="90" cy="41" r="3.8" fill="#008B7D"/>
+                <circle cx="90" cy="54" r="3.3" fill="#00A393"/>
+                <circle cx="90" cy="66" r="2.8" fill="#00B5A3"/>
+
+                <!-- الجناح الأيمن - الصف العلوي (متناظر) -->
+                <circle cx="104" cy="33" r="4.3" fill="#009E8E"/>
+                <circle cx="118" cy="26" r="5.0" fill="#009989"/>
+                <circle cx="133" cy="20" r="5.7" fill="#009485"/>
+                <circle cx="149" cy="16" r="6.3" fill="#008F81"/>
+                <circle cx="166" cy="14" r="6.8" fill="#008B7D"/>
+
+                <!-- الجناح الأيمن - الصف الأوسط -->
+                <circle cx="104" cy="48" r="3.5" fill="#00AC9B"/>
+                <circle cx="118" cy="42" r="4.1" fill="#00A696"/>
+                <circle cx="133" cy="37" r="4.7" fill="#00A191"/>
+                <circle cx="149" cy="33" r="5.3" fill="#009B8C"/>
+                <circle cx="166" cy="31" r="5.8" fill="#009687"/>
+
+                <!-- الجناح الأيمن - الصف السفلي -->
+                <circle cx="118" cy="58" r="3.4" fill="#00B5A3"/>
+                <circle cx="133" cy="53" r="3.9" fill="#00B1A0"/>
+                <circle cx="149" cy="49" r="4.4" fill="#00AC9B"/>
+                <circle cx="166" cy="47" r="4.9" fill="#00A696"/>
+              </svg>
+              <!-- نص وزارة التعليم باللون الفيروزي الداكن #008B7D و Ministry of Education بالرمادي #8A8D8F -->
+              <div class="text-center leading-none -mt-0.5">
+                <span class="block font-cairo font-black text-[13px] sm:text-[15px] text-[#008B7D] tracking-tight">وزارة التعليم</span>
+                <span class="block font-tajawal font-bold text-[7.5px] sm:text-[8.5px] text-[#8A8D8F] tracking-wide mt-0.5">Ministry of Education</span>
+              </div>
+            </div>
+
+            <!-- الفاصل العمودي الأنيق -->
+            <div class="h-12 w-[1.5px] bg-slate-300"></div>
+
+            <!-- شعار مبادرة اعتزاز EATIZAZ مع الشريطة الخضراء -->
+            <div class="flex items-center gap-2">
+              <div class="text-right leading-none">
+                <span class="block font-cairo font-black text-lg sm:text-xl text-slate-800 group-hover:text-[#006C35] transition-colors">اعتزاز</span>
+                <span class="block font-cairo font-extrabold text-[8.5px] sm:text-[9.5px] tracking-widest text-[#006C35] mt-0.5">EATIZAZ</span>
+              </div>
+              <!-- أيقونة الشريطة الخضراء لمبادرة اعتزاز -->
+              <svg class="w-6 h-8 sm:w-7 sm:h-9 shrink-0" viewBox="0 0 36 46" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شريطة اعتزاز">
+                <path d="M18 3C11.5 3 7 8 7 14.5C7 21.5 14 27.5 18 32C22 27.5 29 21.5 29 14.5C29 8 24.5 3 18 3ZM18 9C21 9 23 11.2 23 14.2C23 17.5 19.8 20.8 18 23C16.2 20.8 13 17.5 13 14.2C13 11.2 15 9 18 9Z" fill="#006C35"/>
+                <path d="M13.5 28L7 43L13.5 39.5L18 44L22.5 39.5L29 43L22.5 28L18 32.5L13.5 28Z" fill="#16a34a"/>
+              </svg>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- روابط التنقل -->
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-bold text-emerald-100">
+          <a href="#hero" class="hover:text-saudiGold transition-colors">الرئيسية</a>
+          <a href="#slogans-slider" class="hover:text-saudiGold transition-colors">شعارات العز</a>
+          <a href="#armed-forces" class="hover:text-saudiGold transition-colors">قطاعاتنا الباسلة</a>
+          <a href="#poetry" class="hover:text-saudiGold transition-colors">قصائد الوطن</a>
+          <a href="#pride-wall" class="hover:text-saudiGold transition-colors">جدار الاعتزاز</a>
+          <a href="#card-generator" class="hover:text-saudiGold transition-colors">بطاقة فخر</a>
+        </nav>
+
+        <!-- زر سريع لتسجيل رسالة + زر القائمة للجوال -->
+        <div class="flex items-center gap-3">
+          <a href="#pride-wall" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-saudiGold to-amber-500 text-saudiDark font-cairo font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 hover:brightness-110 transition-all flex items-center gap-2">
+            <i class="fa-solid fa-medal"></i>
+            <span>سجّل فخرك</span>
+          </a>
+          <button id="mobile-menu-btn" aria-label="القائمة" class="lg:hidden p-2.5 rounded-xl bg-saudiEmerald/80 border border-saudiGold/30 text-saudiGold hover:bg-saudiGreen/40">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- القائمة المنسدلة للجوال -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-saudiDark/95 border-t border-saudiGold/20 px-4 py-4 space-y-2">
+      <a href="#hero" class="block py-2.5 px-3 rounded-lg hover:bg-saudiGreen/30 text-emerald-100 font-bold">الرئيسية</a>
+      <a href="#slogans-slider" class="block py-2.5 px-3 rounded-lg hover:bg-saudiGreen/30 text-emerald-100 font-bold">شعارات العز</a>
+      <a href="#armed-forces" class="block py-2.5 px-3 rounded-lg hover:bg-saudiGreen/30 text-emerald-100 font-bold">قطاعات القوات المسلحة</a>
+      <a href="#poetry" class="block py-2.5 px-3 rounded-lg hover:bg-saudiGreen/30 text-emerald-100 font-bold">قصائد في مدح الجنود</a>
+      <a href="#pride-wall" class="block py-2.5 px-3 rounded-lg hover:bg-saudiGreen/30 text-emerald-100 font-bold">جدار الفخر والاعتزاز</a>
+      <a href="#card-generator" class="block py-2.5 px-3 rounded-lg hover:bg-saudiGreen/30 text-emerald-100 font-bold">اصنع بطاقة اعتزاز</a>
+    </div>
+  </header>
+
+  <!-- القسم الرئيسي (HERO SECTION) مع علم السعودية المتموج بواقعية -->
+  <section id="hero" class="relative z-10 pt-8 pb-20 lg:pt-14 lg:pb-28 overflow-hidden">
+    <!-- هالات إضاءة خضراء وذهبية ناعمة -->
+    <div class="absolute top-10 right-1/4 w-96 h-96 bg-saudiGreen/30 rounded-full blur-[130px] pointer-events-none"></div>
+    <div class="absolute bottom-0 left-1/4 w-80 h-80 bg-saudiGold/15 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        
+        <!-- العمود الأيمن: الشعار التايبوغرافي "يامَال العِز" والنص الترحيبي -->
+        <div class="lg:col-span-7 text-center lg:text-right space-y-6">
+          <!-- شارة الهوية الرسمية المجمعة فوق العنوان: وزارة التعليم + اعتزاز + نجران -->
+          <div class="inline-flex flex-col sm:flex-row items-center gap-3 px-4 py-2.5 rounded-2xl bg-white/95 border border-saudiGold/50 shadow-xl">
+            <div class="flex items-center gap-3">
+              <!-- شعار وزارة التعليم المصغر الدقيق -->
+              <div class="flex items-center gap-2">
+                <svg class="w-12 h-6" viewBox="0 0 180 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <circle cx="14" cy="14" r="6.8" fill="#008B7D"/><circle cx="31" cy="16" r="6.3" fill="#008F81"/><circle cx="47" cy="20" r="5.7" fill="#009485"/><circle cx="62" cy="26" r="5.0" fill="#009989"/><circle cx="76" cy="33" r="4.3" fill="#009E8E"/>
+                  <circle cx="14" cy="31" r="5.8" fill="#009687"/><circle cx="31" cy="33" r="5.3" fill="#009B8C"/><circle cx="47" cy="37" r="4.7" fill="#00A191"/><circle cx="62" cy="42" r="4.1" fill="#00A696"/><circle cx="76" cy="48" r="3.5" fill="#00AC9B"/>
+                  <circle cx="14" cy="47" r="4.9" fill="#00A696"/><circle cx="31" cy="49" r="4.4" fill="#00AC9B"/><circle cx="47" cy="53" r="3.9" fill="#00B1A0"/><circle cx="62" cy="58" r="3.4" fill="#00B5A3"/>
+                  <circle cx="90" cy="41" r="3.8" fill="#008B7D"/><circle cx="90" cy="54" r="3.3" fill="#00A393"/><circle cx="90" cy="66" r="2.8" fill="#00B5A3"/>
+                  <circle cx="104" cy="33" r="4.3" fill="#009E8E"/><circle cx="118" cy="26" r="5.0" fill="#009989"/><circle cx="133" cy="20" r="5.7" fill="#009485"/><circle cx="149" cy="16" r="6.3" fill="#008F81"/><circle cx="166" cy="14" r="6.8" fill="#008B7D"/>
+                  <circle cx="104" cy="48" r="3.5" fill="#00AC9B"/><circle cx="118" cy="42" r="4.1" fill="#00A696"/><circle cx="133" cy="37" r="4.7" fill="#00A191"/><circle cx="149" cy="33" r="5.3" fill="#009B8C"/><circle cx="166" cy="31" r="5.8" fill="#009687"/>
+                  <circle cx="118" cy="58" r="3.4" fill="#00B5A3"/><circle cx="133" cy="53" r="3.9" fill="#00B1A0"/><circle cx="149" cy="49" r="4.4" fill="#00AC9B"/><circle cx="166" cy="47" r="4.9" fill="#00A696"/>
+                </svg>
+                <div class="text-right leading-none">
+                  <span class="block font-cairo font-black text-xs text-[#008B7D]">وزارة التعليم</span>
+                  <span class="block font-tajawal font-bold text-[7px] text-[#8A8D8F]">Ministry of Education</span>
+                </div>
+              </div>
+              <span class="h-6 w-[1px] bg-slate-300"></span>
+              <span class="font-cairo font-black text-xs sm:text-sm text-[#006C35]">الإدارة العامة للتعليم بمنطقة نجران</span>
+            </div>
+          </div>
+
+          <!-- لوحة توثيق المبادرة المدرسية: مدرسة المغيرة بن شعبة المتوسطة والثانوية -->
+          <div class="glass-panel rounded-2xl p-4 sm:p-5 border border-saudiGold/45 max-w-2xl mx-auto lg:mx-0 text-right shadow-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-saudiGold/25">
+              <div class="flex items-center gap-2 text-saudiGold font-cairo font-black text-sm sm:text-base">
+                <i class="fa-solid fa-school"></i>
+                <span>مدرسة المغيرة بن شعبة المتوسطة والثانوية</span>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-saudiGreen/60 border border-saudiGold/30 text-[11px] font-bold text-emerald-100 w-fit">
+                <i class="fa-solid fa-award text-saudiGold"></i> مبادرة وطنية
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="flex items-center gap-2.5 bg-saudiDark/60 px-3.5 py-2.5 rounded-xl border border-saudiGold/20">
+                <div class="w-8 h-8 rounded-lg bg-saudiGold/20 text-saudiGold flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                  <span class="block text-[10px] text-emerald-200/75 font-bold">مبادرة الموظف الإداري</span>
+                  <span class="font-cairo font-extrabold text-white">أ. تركي محمد بالحارث</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2.5 bg-saudiDark/60 px-3.5 py-2.5 rounded-xl border border-saudiGold/20">
+                <div class="w-8 h-8 rounded-lg bg-saudiGold/20 text-saudiGold flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div>
+                  <span class="block text-[10px] text-emerald-200/75 font-bold">مدير المدرسة</span>
+                  <span class="font-cairo font-extrabold text-white">أ. جمال عبدالله عسيري</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- الشعار التايبوغرافي المميز "يامَال العِز" المستوحى من الهوية المرفقة -->
+          <div class="relative py-2">
+            <h1 class="sr-only">يامَال العِز - تحية فخر واعتزاز لجنود الوطن البواسل</h1>
+            <div class="flex flex-col items-center lg:items-start">
+              <!-- رسم تايبوغرافي فني مخصص لكلمة "يامَال العِز" مع شريط الاعتزاز المتداخل في حرف العين -->
+              <div class="relative select-none">
+                <div class="font-cairo font-black text-6xl sm:text-7xl md:text-8xl tracking-tight leading-none flex items-center gap-3 sm:gap-5">
+                  <span class="text-white drop-shadow-[0_6px_24px_rgba(0,108,53,0.8)]">يامَـال</span>
+                  <span class="relative gold-gradient-text drop-shadow-[0_6px_24px_rgba(212,175,55,0.45)]">
+                    العِـز
+                    <!-- شريط الاعتزاز الأخضر المتداخل أسفل الكلمة -->
+                    <svg class="w-12 h-8 sm:w-16 sm:h-10 mx-auto -mt-2 text-emerald-400 drop-shadow-md" viewBox="0 0 64 36" fill="none">
+                      <path d="M22 2L10 32L21 26L32 34L43 26L54 32L42 2L32 12L22 2Z" fill="url(#ribbonGrad)"/>
+                      <defs>
+                        <linearGradient id="ribbonGrad" x1="10" y1="2" x2="54" y2="34" gradientUnits="userSpaceOnUse">
+                          <stop stop-color="#22c55e"/>
+                          <stop offset="0.5" stop-color="#006C35"/>
+                          <stop offset="1" stop-color="#D4AF37"/>
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- نص متحرك بتأثير الكتابة الحية -->
+          <div class="min-h-[3.5rem] sm:min-h-[4rem] flex items-center justify-center lg:justify-start">
+            <p class="font-cairo font-extrabold text-xl sm:text-2xl md:text-3xl text-emerald-100">
+              <span id="typewriter-text" class="border-l-2 border-saudiGold pl-2">يا أبطال الوطن وشعبه</span>
+            </p>
+          </div>
+
+          <p class="text-base sm:text-lg text-emerald-100/85 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            نُسطّر أسمى آيات الفخر والوفاء لكل جنديٍّ باسلٍ يقف شامخاً على ثغور المملكة وحدودها، ساهراً ليأمن الوطن، ومُضحّياً لتبقى راية التوحيد خفّاقةً في عنان السماء.
+          </p>
+
+          <!-- أزرار التفاعل الرئيسية -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+            <a href="#slogans-slider" class="px-7 py-4 rounded-2xl bg-gradient-to-l from-saudiGreen to-emerald-700 hover:from-emerald-600 hover:to-saudiGreen text-white font-cairo font-bold text-base border border-saudiGold/40 shadow-xl shadow-saudiGreen/30 transition-all flex items-center gap-3 group">
+              <span>استكشف لوحات العز</span>
+              <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition-transform text-saudiGold"></i>
+            </a>
+            <button onclick="sendQuickSalute()" class="px-7 py-4 rounded-2xl glass-panel hover:bg-saudiGold/20 text-saudiGoldLight font-cairo font-bold text-base border border-saudiGold/50 transition-all flex items-center gap-3 active:scale-95">
+              <span class="text-xl">🫡</span>
+              <span>أدِّ التحية العسكرية (<span id="hero-salute-count">14,920</span>)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- العمود الأيسر: علم المملكة العربية السعودية يرفرف بواقعية عبر Canvas 3D Wave Simulation -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center">
+          <div class="relative w-full max-w-md mx-auto p-4 sm:p-6 rounded-3xl glass-panel border border-saudiGold/35 shadow-2xl">
+            <!-- شارة علوية -->
+            <div class="flex items-center justify-between mb-3 px-2">
+              <span class="text-xs font-bold text-saudiGold flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-halved"></i>
+                راية التوحيد الخفاقة
+              </span>
+              <span class="text-[11px] text-emerald-300/80 font-mono">KSA • 1932</span>
+            </div>
+
+            <!-- حاوية العلم المتموج والسارية -->
+            <div class="relative flex items-stretch justify-center h-64 sm:h-72 rounded-2xl overflow-hidden bg-gradient-to-b from-sky-950/60 via-saudiEmerald/70 to-saudiDark border border-emerald-500/20 p-3">
+              <!-- السارية الذهبية على اليمين (لأن اتجاه العلم العربي السارية يميناً) -->
+              <div class="relative z-20 flex flex-col items-center">
+                <!-- تاج السارية الذهبي -->
+                <div class="w-4 h-4 rounded-full bg-gradient-to-tr from-amber-600 via-yellow-300 to-amber-500 shadow-lg border border-yellow-200 -mb-0.5"></div>
+                <div class="w-2 flex-1 flag-pole rounded-b-full"></div>
+              </div>
+              
+              <!-- كانفاس تموج العلم السعودي الواقعي -->
+              <div class="relative flex-1 h-full overflow-hidden">
+                <canvas id="saudi-flag-canvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <!-- شريط سفلي تحت العلم -->
+            <div class="mt-4 text-center">
+              <p class="font-amiri text-lg sm:text-xl text-saudiGoldLight font-bold">
+                "سارعي للمجد والعلياء .. مجّدي لخالق السماء"
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- شريط الإحصائيات والقيم الوطنية (عدادات تفاعلية) -->
+  <section class="relative z-10 py-10 border-y border-saudiGold/20 bg-saudiDark/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+        <div class="p-4 rounded-2xl camo-card-desert border border-saudiGold/20">
+          <div class="text-saudiGold text-2xl mb-1"><i class="fa-solid fa-shield-heart"></i></div>
+          <div class="font-cairo font-black text-3xl sm:text-4xl text-white counter" data-target="100" data-suffix="%">0%</div>
+          <div class="text-xs sm:text-sm text-emerald-200/80 font-bold mt-1">فداءٌ وولاءٌ للوطن</div>
+        </div>
+        <div class="p-4 rounded-2xl camo-card-desert border border-saudiGold/20">
+          <div class="text-saudiGold text-2xl mb-1"><i class="fa-solid fa-eye"></i></div>
+          <div class="font-cairo font-black text-3xl sm:text-4xl text-white counter" data-target="24" data-suffix="/7">0</div>
+          <div class="text-xs sm:text-sm text-emerald-200/80 font-bold mt-1">عيونٌ ساهرة لا تنام</div>
+        </div>
+        <div class="p-4 rounded-2xl camo-card-desert border border-saudiGold/20">
+          <div class="text-saudiGold text-2xl mb-1"><i class="fa-solid fa-map-location-dot"></i></div>
+          <div class="font-cairo font-black text-3xl sm:text-4xl text-white counter" data-target="13" data-suffix=" منطقة">0</div>
+          <div class="text-xs sm:text-sm text-emerald-200/80 font-bold mt-1">تنبض بالحب والامتنان</div>
+        </div>
+        <div class="p-4 rounded-2xl camo-card-desert border border-saudiGold/20">
+          <div class="text-saudiGold text-2xl mb-1"><i class="fa-solid fa-award"></i></div>
+          <div id="live-tributes-counter" class="font-cairo font-black text-3xl sm:text-4xl text-saudiGold counter" data-target="14920" data-suffix="+">0</div>
+          <div class="text-xs sm:text-sm text-emerald-200/80 font-bold mt-1">تحية فخر من المواطنين</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم الشرائح التفاعلية المستوحى من صور مبادرة "اعتزاز" الخمس -->
+  <section id="slogans-slider" class="relative z-10 py-20 lg:py-28 reveal-section">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- عنوان القسم -->
+      <div class="text-center max-w-3xl mx-auto mb-12">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-saudiGreen/40 border border-saudiGold/30 text-saudiGold text-xs font-bold mb-3">
+          لوحات مبادرة اعتزاز التفاعلية
+        </span>
+        <h2 class="font-cairo font-black text-3xl sm:text-4xl lg:text-5xl text-white mb-4">
+          كلماتٌ من القلب إلى <span class="text-saudiGold">أبطال الحدّ والميدان</span>
+        </h2>
+        <p class="text-emerald-100/80 text-sm sm:text-base">
+          تصفّح لوحات الفخر المستلهمة من مبادرة اعتزاز بتعليم نجران، وشاركها دعماً وتقديراً لجنودنا البواسل.
+        </p>
+      </div>
+
+      <!-- إطار العارض التفاعلي (Interactive Hero Cards Slider) -->
+      <div class="relative rounded-3xl overflow-hidden glass-panel border-2 border-saudiGold/40 shadow-[0_25px_70px_rgba(0,0,0,0.65)]">
+        
+        <!-- شريط علوي يحاكي ترويسة بطاقات اعتزاز ووزارة التعليم -->
+        <div class="bg-white/95 border-b border-saudiGold/30 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 sm:gap-4">
+            <!-- شعار وزارة التعليم الرسمي -->
+            <div class="flex items-center gap-2">
+              <svg class="w-14 h-7" viewBox="0 0 180 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="14" cy="14" r="6.8" fill="#008B7D"/><circle cx="31" cy="16" r="6.3" fill="#008F81"/><circle cx="47" cy="20" r="5.7" fill="#009485"/><circle cx="62" cy="26" r="5.0" fill="#009989"/><circle cx="76" cy="33" r="4.3" fill="#009E8E"/>
+                <circle cx="14" cy="31" r="5.8" fill="#009687"/><circle cx="31" cy="33" r="5.3" fill="#009B8C"/><circle cx="47" cy="37" r="4.7" fill="#00A191"/><circle cx="62" cy="42" r="4.1" fill="#00A696"/><circle cx="76" cy="48" r="3.5" fill="#00AC9B"/>
+                <circle cx="14" cy="47" r="4.9" fill="#00A696"/><circle cx="31" cy="49" r="4.4" fill="#00AC9B"/><circle cx="47" cy="53" r="3.9" fill="#00B1A0"/><circle cx="62" cy="58" r="3.4" fill="#00B5A3"/>
+                <circle cx="90" cy="41" r="3.8" fill="#008B7D"/><circle cx="90" cy="54" r="3.3" fill="#00A393"/><circle cx="90" cy="66" r="2.8" fill="#00B5A3"/>
+                <circle cx="104" cy="33" r="4.3" fill="#009E8E"/><circle cx="118" cy="26" r="5.0" fill="#009989"/><circle cx="133" cy="20" r="5.7" fill="#009485"/><circle cx="149" cy="16" r="6.3" fill="#008F81"/><circle cx="166" cy="14" r="6.8" fill="#008B7D"/>
+                <circle cx="104" cy="48" r="3.5" fill="#00AC9B"/><circle cx="118" cy="42" r="4.1" fill="#00A696"/><circle cx="133" cy="37" r="4.7" fill="#00A191"/><circle cx="149" cy="33" r="5.3" fill="#009B8C"/><circle cx="166" cy="31" r="5.8" fill="#009687"/>
+                <circle cx="118" cy="58" r="3.4" fill="#00B5A3"/><circle cx="133" cy="53" r="3.9" fill="#00B1A0"/><circle cx="149" cy="49" r="4.4" fill="#00AC9B"/><circle cx="166" cy="47" r="4.9" fill="#00A696"/>
+              </svg>
+              <div class="text-right leading-none">
+                <span class="block font-cairo font-black text-xs sm:text-sm text-[#008B7D]">وزارة التعليم</span>
+                <span class="block font-tajawal font-bold text-[7.5px] text-[#8A8D8F]">Ministry of Education</span>
+              </div>
+            </div>
+            <span class="h-7 w-[1px] bg-slate-300"></span>
+            <!-- شعار اعتزاز -->
+            <div class="flex items-center gap-1.5">
+              <div class="text-right leading-none">
+                <span class="block font-cairo font-black text-sm sm:text-base text-slate-800">اعتزاز</span>
+                <span class="block font-cairo font-bold text-[8px] text-[#006C35] tracking-wider">EATIZAZ</span>
+              </div>
+              <svg class="w-4 h-6" viewBox="0 0 36 46" fill="none">
+                <path d="M18 3C11.5 3 7 8 7 14.5C7 21.5 14 27.5 18 32C22 27.5 29 21.5 29 14.5C29 8 24.5 3 18 3ZM18 9C21 9 23 11.2 23 14.2C23 17.5 19.8 20.8 18 23C16.2 20.8 13 17.5 13 14.2C13 11.2 15 9 18 9Z" fill="#006C35"/>
+                <path d="M13.5 28L7 43L13.5 39.5L18 44L22.5 39.5L29 43L22.5 28L18 32.5L13.5 28Z" fill="#16a34a"/>
+              </svg>
+            </div>
+          </div>
+          <div class="text-xs font-mono font-bold text-white bg-[#006C35] px-3 py-1 rounded-full">
+            لوحة <span id="slide-index-display">1</span> / 5
+          </div>
+        </div>
+
+        <!-- محتوى الشريحة الديناميكي -->
+        <div id="slide-stage" class="relative min-h-[420px] sm:min-h-[460px] flex flex-col justify-between p-6 sm:p-12 transition-all duration-500 camo-card-desert">
+          <!-- طبقة تمويه زخرفية ديناميكية تتغير مع كل شريحة -->
+          <div id="slide-accent-glow" class="absolute inset-0 bg-gradient-to-tr from-saudiEmerald/90 via-saudiGreen/40 to-transparent pointer-events-none transition-all duration-700"></div>
+
+          <!-- أيقونة القطاع العسكري في الخلفية بشكل فني -->
+          <div id="slide-bg-icon" class="absolute left-6 bottom-12 text-[140px] sm:text-[190px] text-saudiGold/10 pointer-events-none select-none transition-all duration-500">
+            <i class="fa-solid fa-jet-fighter-up"></i>
+          </div>
+
+          <!-- النص الرئيسي للشريحة -->
+          <div class="relative z-10 my-auto text-center max-w-3xl mx-auto space-y-6">
+            <!-- شارة القطاع -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-saudiDark/70 border border-saudiGold/40 text-saudiGold text-xs sm:text-sm font-bold">
+              <i id="slide-badge-icon" class="fa-solid fa-shield"></i>
+              <span id="slide-badge-text">القوات البحرية والبرية</span>
+            </div>
+
+            <!-- كلمة يامَال العِز -->
+            <div class="font-cairo font-black text-4xl sm:text-6xl text-white tracking-tight drop-shadow-lg">
+              يامَـال <span class="text-saudiGold">العِـز</span>
+            </div>
+
+            <!-- العبارة الوطنية المستوحاة من الصور -->
+            <h3 id="slide-main-quote" class="font-cairo font-extrabold text-2xl sm:text-3xl md:text-4xl text-emerald-50 leading-snug">
+              يا أبطال الوطن وشعبه
+            </h3>
+
+            <!-- العبارة الفرعية -->
+            <p id="slide-sub-quote" class="text-base sm:text-xl text-emerald-200/90 font-medium max-w-2xl mx-auto leading-relaxed">
+              بكم يشمخ الوطن وتعلو رايته خفاقة في كل ميدان، حفظكم الله يا درع البلاد الحصين.
+            </p>
+          </div>
+
+          <!-- أزرار التحكم بالشريحة ومشاركتها -->
+          <div class="relative z-10 pt-8 flex flex-wrap items-center justify-between gap-4 border-t border-saudiGold/20">
+            <!-- أسهم التنقل -->
+            <div class="flex items-center gap-3">
+              <button id="prev-slide-btn" aria-label="السابق" class="w-12 h-12 rounded-xl bg-saudiGreen/60 hover:bg-saudiGold hover:text-saudiDark text-white border border-saudiGold/40 flex items-center justify-center transition-all active:scale-95">
+                <i class="fa-solid fa-chevron-right text-lg"></i>
+              </button>
+              <button id="next-slide-btn" aria-label="التالي" class="w-12 h-12 rounded-xl bg-saudiGreen/60 hover:bg-saudiGold hover:text-saudiDark text-white border border-saudiGold/40 flex items-center justify-center transition-all active:scale-95">
+                <i class="fa-solid fa-chevron-left text-lg"></i>
+              </button>
+            </div>
+
+            <!-- مؤشرات النقاط -->
+            <div id="slide-dots" class="flex items-center gap-2.5"></div>
+
+            <!-- زر نسخ العبارة -->
+            <button onclick="copyCurrentSlideQuote()" class="px-5 py-2.5 rounded-xl bg-saudiDark/80 hover:bg-saudiGold hover:text-saudiDark text-saudiGoldLight border border-saudiGold/40 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all">
+              <i class="fa-regular fa-copy"></i>
+              <span>نسخ العبارة</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- قسم قطاعات القوات المسلحة السعودية (بطاقات تمويه عسكري تفاعلية تنقلب عند النقر/التمرير) -->
+  <section id="armed-forces" class="relative z-10 py-20 lg:py-28 bg-saudiDark/60 border-y border-saudiGold/15 reveal-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-saudiGreen/40 border border-saudiGold/30 text-saudiGold text-xs font-bold mb-3">
+          درع الوطن وسيفه البتّار
+        </span>
+        <h2 class="font-cairo font-black text-3xl sm:text-4xl lg:text-5xl text-white mb-4">
+          قطاعاتنا العسكرية <span class="text-saudiGold">الباسلة</span>
+        </h2>
+        <p class="text-emerald-100/80 text-sm sm:text-base">
+          مرّر المؤشر أو انقر على بطاقة كل قطاع لقراءة رسالة الفخر والاعتزاز الموجهة لأبطاله.
+        </p>
+      </div>
+
+      <!-- شبكة البطاقات الخمس -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+        
+        <!-- 1. القوات البرية الملكية السعودية -->
+        <div class="flip-card h-80 cursor-pointer perspective-1000" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <!-- الوجه الأمامي -->
+            <div class="flip-card-front camo-card-desert border border-saudiGold/35 p-7 flex flex-col items-center justify-center text-center shadow-xl">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-saudiGreen to-saudiEmerald border-2 border-saudiGold flex items-center justify-center text-saudiGold text-3xl mb-5 shadow-lg">
+                <i class="fa-solid fa-person-military-rifle"></i>
+              </div>
+              <h3 class="font-cairo font-black text-2xl text-white mb-2">القوات البرية الملكية</h3>
+              <p class="text-xs text-saudiGold font-bold tracking-wider uppercase mb-4">أسود الميدان وحماة الثغور</p>
+              <span class="text-xs text-emerald-200/75 flex items-center gap-1.5 mt-auto">
+                <i class="fa-solid fa-rotate"></i> اضغط لعرض رسالة الفخر
+              </span>
+            </div>
+            <!-- الوجه الخلفي -->
+            <div class="flip-card-back bg-gradient-to-br from-saudiGreen to-saudiDark border-2 border-saudiGold p-7 flex flex-col items-center justify-center text-center shadow-2xl">
+              <i class="fa-solid fa-quote-right text-saudiGold/40 text-3xl mb-3"></i>
+              <p class="font-cairo font-bold text-lg text-white leading-relaxed mb-4">
+                "يا رجال البرية الأشاوس.. خطواتكم الثابتة على تراب الوطن هي صمّام الأمان وعنوان العزّة والكرامة."
+              </p>
+              <span class="px-3 py-1 rounded-full bg-saudiDark/60 text-saudiGold text-xs font-bold border border-saudiGold/30">
+                يامَال العِز • حماة الأرض
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. القوات الجوية الملكية السعودية -->
+        <div class="flip-card h-80 cursor-pointer perspective-1000" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front camo-card-desert border border-saudiGold/35 p-7 flex flex-col items-center justify-center text-center shadow-xl">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-saudiGreen to-saudiEmerald border-2 border-saudiGold flex items-center justify-center text-saudiGold text-3xl mb-5 shadow-lg">
+                <i class="fa-solid fa-jet-fighter-up"></i>
+              </div>
+              <h3 class="font-cairo font-black text-2xl text-white mb-2">القوات الجوية الملكية</h3>
+              <p class="text-xs text-saudiGold font-bold tracking-wider uppercase mb-4">صقور السماء ونسور الوطن</p>
+              <span class="text-xs text-emerald-200/75 flex items-center gap-1.5 mt-auto">
+                <i class="fa-solid fa-rotate"></i> اضغط لعرض رسالة الفخر
+              </span>
+            </div>
+            <div class="flip-card-back bg-gradient-to-br from-saudiGreen to-saudiDark border-2 border-saudiGold p-7 flex flex-col items-center justify-center text-center shadow-2xl">
+              <i class="fa-solid fa-quote-right text-saudiGold/40 text-3xl mb-3"></i>
+              <p class="font-cairo font-bold text-lg text-white leading-relaxed mb-4">
+                "يا صقور سلمان الحزم.. تحلّقون في عنان السماء درعاً منيعاً يحمي سماء المملكة ويصون سيادتها."
+              </p>
+              <span class="px-3 py-1 rounded-full bg-saudiDark/60 text-saudiGold text-xs font-bold border border-saudiGold/30">
+                يامَال العِز • صقور الجو
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. القوات البحرية الملكية السعودية -->
+        <div class="flip-card h-80 cursor-pointer perspective-1000" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front camo-card-desert border border-saudiGold/35 p-7 flex flex-col items-center justify-center text-center shadow-xl">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-saudiGreen to-saudiEmerald border-2 border-saudiGold flex items-center justify-center text-saudiGold text-3xl mb-5 shadow-lg">
+                <i class="fa-solid fa-anchor"></i>
+              </div>
+              <h3 class="font-cairo font-black text-2xl text-white mb-2">القوات البحرية الملكية</h3>
+              <p class="text-xs text-saudiGold font-bold tracking-wider uppercase mb-4">فرسان البحار وحراس السواحل</p>
+              <span class="text-xs text-emerald-200/75 flex items-center gap-1.5 mt-auto">
+                <i class="fa-solid fa-rotate"></i> اضغط لعرض رسالة الفخر
+              </span>
+            </div>
+            <div class="flip-card-back bg-gradient-to-br from-saudiGreen to-saudiDark border-2 border-saudiGold p-7 flex flex-col items-center justify-center text-center shadow-2xl">
+              <i class="fa-solid fa-quote-right text-saudiGold/40 text-3xl mb-3"></i>
+              <p class="font-cairo font-bold text-lg text-white leading-relaxed mb-4">
+                "في عرض البحر وعلى امتداد الشواطئ.. تقفون سداً منيعاً لحماية مقدرات الوطن وممراته الحيوية."
+              </p>
+              <span class="px-3 py-1 rounded-full bg-saudiDark/60 text-saudiGold text-xs font-bold border border-saudiGold/30">
+                يامَال العِز • أسود البحار
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. قوات الدفاع الجوي الملكي السعودي -->
+        <div class="flip-card h-80 cursor-pointer perspective-1000" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front camo-card-desert border border-saudiGold/35 p-7 flex flex-col items-center justify-center text-center shadow-xl">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-saudiGreen to-saudiEmerald border-2 border-saudiGold flex items-center justify-center text-saudiGold text-3xl mb-5 shadow-lg">
+                <i class="fa-solid fa-satellite-dish"></i>
+              </div>
+              <h3 class="font-cairo font-black text-2xl text-white mb-2">قوات الدفاع الجوي</h3>
+              <p class="text-xs text-saudiGold font-bold tracking-wider uppercase mb-4">السدّ المنيع في سماء الوطن</p>
+              <span class="text-xs text-emerald-200/75 flex items-center gap-1.5 mt-auto">
+                <i class="fa-solid fa-rotate"></i> اضغط لعرض رسالة الفخر
+              </span>
+            </div>
+            <div class="flip-card-back bg-gradient-to-br from-saudiGreen to-saudiDark border-2 border-saudiGold p-7 flex flex-col items-center justify-center text-center shadow-2xl">
+              <i class="fa-solid fa-quote-right text-saudiGold/40 text-3xl mb-3"></i>
+              <p class="font-cairo font-bold text-lg text-white leading-relaxed mb-4">
+                "بفضل الله ثم بيقظتكم.. تحطّمت كل التهديدات في السماء، وبقيت مدننا آمنة مطمئنة."
+              </p>
+              <span class="px-3 py-1 rounded-full bg-saudiDark/60 text-saudiGold text-xs font-bold border border-saudiGold/30">
+                يامَال العِز • درع السماء
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. حرس الحدود السعودي -->
+        <div class="flip-card h-80 cursor-pointer perspective-1000" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front camo-card-desert border border-saudiGold/35 p-7 flex flex-col items-center justify-center text-center shadow-xl">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-saudiGreen to-saudiEmerald border-2 border-saudiGold flex items-center justify-center text-saudiGold text-3xl mb-5 shadow-lg">
+                <i class="fa-solid fa-mountain-sun"></i>
+              </div>
+              <h3 class="font-cairo font-black text-2xl text-white mb-2">حرس الحدود السعودي</h3>
+              <p class="text-xs text-saudiGold font-bold tracking-wider uppercase mb-4">العيون الساهرة على الحد الجنوبي</p>
+              <span class="text-xs text-emerald-200/75 flex items-center gap-1.5 mt-auto">
+                <i class="fa-solid fa-rotate"></i> اضغط لعرض رسالة الفخر
+              </span>
+            </div>
+            <div class="flip-card-back bg-gradient-to-br from-saudiGreen to-saudiDark border-2 border-saudiGold p-7 flex flex-col items-center justify-center text-center shadow-2xl">
+              <i class="fa-solid fa-quote-right text-saudiGold/40 text-3xl mb-3"></i>
+              <p class="font-cairo font-bold text-lg text-white leading-relaxed mb-4">
+                "على قمم الجبال وفي عمق الصحراء.. أنتم خط الدفاع الأول الذي يذود عن تراب الوطن الطاهر."
+              </p>
+              <span class="px-3 py-1 rounded-full bg-saudiDark/60 text-saudiGold text-xs font-bold border border-saudiGold/30">
+                يامَال العِز • حماة الحدود
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. الحرس الوطني والأمن العام -->
+        <div class="flip-card h-80 cursor-pointer perspective-1000" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front camo-card-desert border border-saudiGold/35 p-7 flex flex-col items-center justify-center text-center shadow-xl">
+              <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-saudiGreen to-saudiEmerald border-2 border-saudiGold flex items-center justify-center text-saudiGold text-3xl mb-5 shadow-lg">
+                <i class="fa-solid fa-shield-halved"></i>
+              </div>
+              <h3 class="font-cairo font-black text-2xl text-white mb-2">الحرس الوطني والأمن</h3>
+              <p class="text-xs text-saudiGold font-bold tracking-wider uppercase mb-4">سند الوطن وأمان المواطن</p>
+              <span class="text-xs text-emerald-200/75 flex items-center gap-1.5 mt-auto">
+                <i class="fa-solid fa-rotate"></i> اضغط لعرض رسالة الفخر
+              </span>
+            </div>
+            <div class="flip-card-back bg-gradient-to-br from-saudiGreen to-saudiDark border-2 border-saudiGold p-7 flex flex-col items-center justify-center text-center shadow-2xl">
+              <i class="fa-solid fa-quote-right text-saudiGold/40 text-3xl mb-3"></i>
+              <p class="font-cairo font-bold text-lg text-white leading-relaxed mb-4">
+                "يدٌ تبني ويدٌ تحمي.. تحية إجلال لكل من يسهر على أمن هالأرض واستقرارها في كل شبر."
+              </p>
+              <span class="px-3 py-1 rounded-full bg-saudiDark/60 text-saudiGold text-xs font-bold border border-saudiGold/30">
+                يامَال العِز • أمان الوطن
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم قصائد وأبيات شعرية وطنية مختارة في مدح الجنود البواسل -->
+  <section id="poetry" class="relative z-10 py-20 lg:py-28 reveal-section">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-saudiGreen/40 border border-saudiGold/30 text-saudiGold text-xs font-bold mb-3">
+          قوافي العز والفخر
+        </span>
+        <h2 class="font-cairo font-black text-3xl sm:text-4xl lg:text-5xl text-white mb-4">
+          أبياتٌ خالدة في <span class="text-saudiGold">حماة الحد الجنوبي</span>
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- قصيدة 1 -->
+        <div class="glass-card rounded-3xl p-8 relative overflow-hidden">
+          <div class="absolute top-4 left-6 text-5xl text-saudiGold/15 font-amiri">❝</div>
+          <div class="flex items-center gap-2 text-saudiGold text-xs font-bold mb-4">
+            <i class="fa-solid fa-feather-pointed"></i>
+            <span>نشيد الفخر</span>
+          </div>
+          <div class="font-amiri text-xl sm:text-2xl text-white leading-loose space-y-2 text-center py-2">
+            <p>يا حُماةَ الدّارِ يا أُسْدَ العَرينْ</p>
+            <p>يا سِياجَ المجدِ والحِصنَ الحَصينْ</p>
+            <p class="text-saudiGoldLight">أنتمُ في الحدِّ فخرٌ للوطنْ</p>
+            <p class="text-saudiGoldLight">تَسهرونَ الليلَ كي نَحيا آمِنينْ</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-saudiGold/20 flex items-center justify-between text-xs text-emerald-200/80">
+            <span>تحية لجنود الحد الجنوبي</span>
+            <button onclick="copyText('يا حُماةَ الدّارِ يا أُسْدَ العَرينْ .. يا سِياجَ المجدِ والحِصنَ الحَصينْ')" class="text-saudiGold hover:underline font-bold">
+              <i class="fa-regular fa-copy ml-1"></i> نسخ الأبيات
+            </button>
+          </div>
+        </div>
+
+        <!-- قصيدة 2 -->
+        <div class="glass-card rounded-3xl p-8 relative overflow-hidden">
+          <div class="absolute top-4 left-6 text-5xl text-saudiGold/15 font-amiri">❝</div>
+          <div class="flex items-center gap-2 text-saudiGold text-xs font-bold mb-4">
+            <i class="fa-solid fa-feather-pointed"></i>
+            <span>راية التوحيد</span>
+          </div>
+          <div class="font-amiri text-xl sm:text-2xl text-white leading-loose space-y-2 text-center py-2">
+            <p>دونَ حدِّ الدّارِ أرواحٌ تُباعْ</p>
+            <p>ما نَهابُ الموتَ في يومِ القِراعْ</p>
+            <p class="text-saudiGoldLight">رايةُ التّوحيدِ تَعلو في السّماءْ</p>
+            <p class="text-saudiGoldLight">شامِخاتٍ ما لَها يومًا انْصِداعْ</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-saudiGold/20 flex items-center justify-between text-xs text-emerald-200/80">
+            <span>اعتزاز بالمرابطين على الثغور</span>
+            <button onclick="copyText('دونَ حدِّ الدّارِ أرواحٌ تُباعْ .. رايةُ التّوحيدِ تَعلو في السّماءْ')" class="text-saudiGold hover:underline font-bold">
+              <i class="fa-regular fa-copy ml-1"></i> نسخ الأبيات
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم جدار الفخر والاعتزاز التفاعلي (User Wall of Pride) -->
+  <section id="pride-wall" class="relative z-10 py-20 lg:py-28 bg-saudiDark/70 border-y border-saudiGold/20 reveal-section">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-saudiGreen/40 border border-saudiGold/30 text-saudiGold text-xs font-bold mb-3">
+          مشاركة المجتمع والطلاب
+        </span>
+        <h2 class="font-cairo font-black text-3xl sm:text-4xl lg:text-5xl text-white mb-4">
+          جدار الفخر <span class="text-saudiGold">والاعتزاز</span>
+        </h2>
+        <p class="text-emerald-100/80 text-sm sm:text-base">
+          اكتب رسالة شكر ودعاء صادقة لأبطالنا المرابطين على الحدود وفي كل الميادين، وستُخلّد رسالتك فوراً في لوحة الشرف.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- نموذج تسجيل رسالة فخر وامتنان -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-6 sm:p-8 border border-saudiGold/35 sticky top-24">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-11 h-11 rounded-xl bg-saudiGreen flex items-center justify-center text-saudiGold text-xl border border-saudiGold/40">
+              <i class="fa-solid fa-pen-nib"></i>
+            </div>
+            <div>
+              <h3 class="font-cairo font-extrabold text-xl text-white">سجّل رسالة فخر وامتنان</h3>
+              <p class="text-xs text-emerald-200/75">كلماتك تصل إلى قلوب أبطالنا</p>
+            </div>
+          </div>
+
+          <form id="tribute-form" class="space-y-4">
+            <div>
+              <label for="sender-name" class="block text-xs font-bold text-emerald-100 mb-1.5">الاسم الكريم (أو اسم الطالب/المدرسة)</label>
+              <input type="text" id="sender-name" required placeholder="مثال: عبدالله محمد آل سالم" class="w-full px-4 py-3 rounded-xl bg-saudiDark/90 border border-saudiGold/30 text-white placeholder-emerald-200/40 focus:outline-none focus:border-saudiGold transition-colors text-sm" />
+            </div>
+
+            <div>
+              <label for="sender-region" class="block text-xs font-bold text-emerald-100 mb-1.5">المنطقة / المدينة</label>
+              <select id="sender-region" class="w-full px-4 py-3 rounded-xl bg-saudiDark/90 border border-saudiGold/30 text-white focus:outline-none focus:border-saudiGold transition-colors text-sm">
+                <option value="نجران">نجران</option>
+                <option value="الرياض">الرياض</option>
+                <option value="مكة المكرمة">مكة المكرمة</option>
+                <option value="المدينة المنورة">المدينة المنورة</option>
+                <option value="المنطقة الشرقية">المنطقة الشرقية</option>
+                <option value="عسير">عسير</option>
+                <option value="جازان">جازان</option>
+                <option value="تبوك">تبوك</option>
+                <option value="القصيم">القصيم</option>
+                <option value="حائل">حائل</option>
+                <option value="الجوف">الجوف</option>
+                <option value="الحدود الشمالية">الحدود الشمالية</option>
+                <option value="الباحة">الباحة</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="sender-message" class="block text-xs font-bold text-emerald-100 mb-1.5">رسالة الفخر والدعاء لجنود الوطن</label>
+              <textarea id="sender-message" rows="4" required placeholder="اكتب دعاءك أو رسالة فخر لجنودنا البواسل..." class="w-full px-4 py-3 rounded-xl bg-saudiDark/90 border border-saudiGold/30 text-white placeholder-emerald-200/40 focus:outline-none focus:border-saudiGold transition-colors text-sm resize-none"></textarea>
+            </div>
+
+            <!-- اقتراحات عبارات سريعة -->
+            <div>
+              <span class="block text-[11px] text-saudiGold mb-2">أو اختر عبارة سريعة:</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="fillQuickMsg('اللهم احفظ جنودنا البواسل وسدّد رميهم وانصرهم نصراً مؤزراً.')" class="text-[11px] px-2.5 py-1 rounded-lg bg-saudiGreen/40 hover:bg-saudiGreen text-emerald-100 border border-saudiGold/25 transition">
+                  + دعاء بالنصر
+                </button>
+                <button type="button" onclick="fillQuickMsg('يامَال العِز.. شكراً لمن يقف على الجبهات حامياً لهذه البلاد الطاهرة.')" class="text-[11px] px-2.5 py-1 rounded-lg bg-saudiGreen/40 hover:bg-saudiGreen text-emerald-100 border border-saudiGold/25 transition">
+                  + يامَال العِز
+                </button>
+                <button type="button" onclick="fillQuickMsg('فخورون بكم يا حماة الوطن، وبكم ننام آمنين مطمئنين.')" class="text-[11px] px-2.5 py-1 rounded-lg bg-saudiGreen/40 hover:bg-saudiGreen text-emerald-100 border border-saudiGold/25 transition">
+                  + فخر وامتنان
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-l from-saudiGold to-amber-500 hover:brightness-110 text-saudiDark font-cairo font-black text-base shadow-lg shadow-amber-500/20 transition-all flex items-center justify-center gap-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>نشر الرسالة في جدار الاعتزاز</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- قائمة بطاقات الرسائل على جدار الاعتزاز -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex items-center justify-between mb-2 px-1">
+            <span class="text-sm font-bold text-emerald-200 flex items-center gap-2">
+              <i class="fa-solid fa-star text-saudiGold"></i>
+              أحدث رسائل الفخر والوفاء
+            </span>
+            <span class="text-xs text-saudiGold/80">تفاعل بالتحية العسكرية 🫡</span>
+          </div>
+
+          <div id="messages-wall-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- تُملأ تلقائياً عبر JavaScript -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- قسم مولّد بطاقة اعتزاز الرقمية القابلة للتحميل والمشاركة -->
+  <section id="card-generator" class="relative z-10 py-20 lg:py-28 reveal-section">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-14">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-saudiGreen/40 border border-saudiGold/30 text-saudiGold text-xs font-bold mb-3">
+          استوديو البطاقات الوطنية
+        </span>
+        <h2 class="font-cairo font-black text-3xl sm:text-4xl lg:text-5xl text-white mb-4">
+          صمّم وحمّل <span class="text-saudiGold">بطاقة اعتزازك</span>
+        </h2>
+        <p class="text-emerald-100/80 text-sm sm:text-base">
+          اختر العبارة الوطنية وأضف اسمك لتحصل على بطاقة مصممة بهوية "يامَال العِز" جاهزة للتحميل كصورة أو النسخ والمشاركة.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center glass-panel rounded-3xl p-6 sm:p-10 border border-saudiGold/35">
+        
+        <!-- خيارات التخصيص -->
+        <div class="lg:col-span-5 space-y-5">
+          <div>
+            <label for="card-phrase-select" class="block text-xs font-bold text-saudiGold mb-2">اختر العبارة الوطنية:</label>
+            <select id="card-phrase-select" class="w-full px-4 py-3 rounded-xl bg-saudiDark border border-saudiGold/35 text-white text-sm focus:outline-none focus:border-saudiGold">
+              <option value="يا أبطال الوطن وشعبه">يا أبطال الوطن وشعبه</option>
+              <option value="يا اللّي على عزّ الوطن ساهرين">يا اللّي على عزّ الوطن ساهرين</option>
+              <option value="نردّدها.. وجنودنا تجسّدها">نردّدها.. وجنودنا تجسّدها</option>
+              <option value="لكل من يسهر على أمن هالأرض">لكل من يسهر على أمن هالأرض</option>
+              <option value="حُماة الوطن.. حفظكم الله وسدد خطاكم">حُماة الوطن.. حفظكم الله وسدد خطاكم</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="card-custom-name" class="block text-xs font-bold text-saudiGold mb-2">اسمك أو اسم مدرستك (اختياري):</label>
+            <input type="text" id="card-custom-name" maxlength="60" value="مدرسة المغيرة بن شعبة المتوسطة والثانوية" placeholder="مثال: مدرسة المغيرة بن شعبة المتوسطة والثانوية" class="w-full px-4 py-3 rounded-xl bg-saudiDark border border-saudiGold/35 text-white placeholder-emerald-200/40 text-sm focus:outline-none focus:border-saudiGold" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-saudiGold mb-2">نمط البطاقة:</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="setCardTheme('emerald')" id="theme-btn-emerald" class="py-2.5 px-3 rounded-xl bg-saudiGreen border-2 border-saudiGold text-white text-xs font-bold flex items-center justify-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-400"></span> أخضر ملكي مموّه
+              </button>
+              <button type="button" onclick="setCardTheme('desert')" id="theme-btn-desert" class="py-2.5 px-3 rounded-xl bg-stone-800 border border-saudiGold/30 text-stone-200 text-xs font-bold flex items-center justify-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-amber-300"></span> تمويه صحراوي داكن
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+            <button type="button" onclick="downloadCardImage()" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-l from-saudiGold to-amber-500 hover:brightness-110 text-saudiDark font-cairo font-black text-sm shadow-lg flex items-center justify-center gap-2 transition-all">
+              <i class="fa-solid fa-download"></i>
+              <span>تحميل البطاقة (PNG)</span>
+            </button>
+            <button type="button" onclick="copyCardShareText()" class="py-3.5 px-5 rounded-xl bg-saudiGreen/60 hover:bg-saudiGreen text-white border border-saudiGold/40 font-cairo font-bold text-sm flex items-center justify-center gap-2 transition-all">
+              <i class="fa-solid fa-share-nodes"></i>
+              <span>نسخ النص</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- معاينة البطاقة الحية (Rendered via HTML5 Canvas لضمان دقة التحميل) -->
+        <div class="lg:col-span-7 flex flex-col items-center">
+          <div class="w-full max-w-md rounded-2xl overflow-hidden border-2 border-saudiGold/50 shadow-2xl bg-saudiDark">
+            <canvas id="card-preview-canvas" width="800" height="960" class="w-full h-auto block"></canvas>
+          </div>
+          <span class="text-[11px] text-emerald-200/70 mt-3">معاينة حية عالية الدقة لبطاقة اعتزاز</span>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- التذييل (FOOTER) بهوية الإدارة العامة للتعليم بمنطقة نجران -->
+  <footer class="relative z-10 bg-gradient-to-r from-[#022c1e] via-[#006C35] to-[#044a38] border-t-2 border-saudiGold/50 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        
+        <!-- الجهة اليمنى: شعار وزارة التعليم + الإدارة العامة للتعليم بمنطقة نجران -->
+        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-right">
+          <!-- شارة شعار وزارة التعليم -->
+          <div class="bg-white/95 px-4 py-2 rounded-2xl border border-saudiGold/50 shadow-md flex flex-col items-center shrink-0">
+            <svg class="w-20 h-9" viewBox="0 0 180 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="14" cy="14" r="6.8" fill="#008B7D"/><circle cx="31" cy="16" r="6.3" fill="#008F81"/><circle cx="47" cy="20" r="5.7" fill="#009485"/><circle cx="62" cy="26" r="5.0" fill="#009989"/><circle cx="76" cy="33" r="4.3" fill="#009E8E"/>
+              <circle cx="14" cy="31" r="5.8" fill="#009687"/><circle cx="31" cy="33" r="5.3" fill="#009B8C"/><circle cx="47" cy="37" r="4.7" fill="#00A191"/><circle cx="62" cy="42" r="4.1" fill="#00A696"/><circle cx="76" cy="48" r="3.5" fill="#00AC9B"/>
+              <circle cx="14" cy="47" r="4.9" fill="#00A696"/><circle cx="31" cy="49" r="4.4" fill="#00AC9B"/><circle cx="47" cy="53" r="3.9" fill="#00B1A0"/><circle cx="62" cy="58" r="3.4" fill="#00B5A3"/>
+              <circle cx="90" cy="41" r="3.8" fill="#008B7D"/><circle cx="90" cy="54" r="3.3" fill="#00A393"/><circle cx="90" cy="66" r="2.8" fill="#00B5A3"/>
+              <circle cx="104" cy="33" r="4.3" fill="#009E8E"/><circle cx="118" cy="26" r="5.0" fill="#009989"/><circle cx="133" cy="20" r="5.7" fill="#009485"/><circle cx="149" cy="16" r="6.3" fill="#008F81"/><circle cx="166" cy="14" r="6.8" fill="#008B7D"/>
+              <circle cx="104" cy="48" r="3.5" fill="#00AC9B"/><circle cx="118" cy="42" r="4.1" fill="#00A696"/><circle cx="133" cy="37" r="4.7" fill="#00A191"/><circle cx="149" cy="33" r="5.3" fill="#009B8C"/><circle cx="166" cy="31" r="5.8" fill="#009687"/>
+              <circle cx="118" cy="58" r="3.4" fill="#00B5A3"/><circle cx="133" cy="53" r="3.9" fill="#00B1A0"/><circle cx="149" cy="49" r="4.4" fill="#00AC9B"/><circle cx="166" cy="47" r="4.9" fill="#00A696"/>
+            </svg>
+            <span class="font-cairo font-black text-xs text-[#008B7D] leading-none">وزارة التعليم</span>
+            <span class="font-tajawal font-bold text-[7px] text-[#8A8D8F] mt-0.5">Ministry of Education</span>
+          </div>
+          <div>
+            <h4 class="font-cairo font-black text-lg sm:text-xl text-white">
+              الإدارة العامة للتعليم بمنطقة نجران
+            </h4>
+            <p class="text-sm font-cairo font-bold text-saudiGoldLight mt-1">
+              مدرسة المغيرة بن شعبة المتوسطة والثانوية
+            </p>
+            <p class="text-xs text-emerald-100/90 mt-1">
+              مبادرة الموظف الإداري / <span class="font-bold text-white">تركي محمد بالحارث</span> • مدير المدرسة / <span class="font-bold text-white">أ. جمال عبدالله عسيري</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- الجهة اليسرى: الرابط الرسمي -->
+        <div class="flex flex-col sm:flex-row items-center gap-4">
+          <a href="https://sites.moe.gov.sa/najran" target="_blank" rel="noopener noreferrer" dir="ltr" class="px-5 py-2.5 rounded-full bg-saudiDark/60 hover:bg-saudiDark border border-saudiGold/40 text-white font-mono text-xs sm:text-sm tracking-wider flex items-center gap-2.5 transition-all shadow-lg">
+            <i class="fa-solid fa-globe text-saudiGold"></i>
+            <span>SITES.MOE.GOV.SA/NAJRAN</span>
+          </a>
+        </div>
+
+      </div>
+
+      <div class="mt-6 pt-5 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between text-xs text-emerald-100/75 gap-2">
+        <span>جميع الحقوق محفوظة © مبادرة اعتزاز - المملكة العربية السعودية 🇸🇦</span>
+        <span>دام عزّك يا وطن</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- السكربت التفاعلي الشامل -->
+  <script>
+    // ==========================================
+    // 1. القائمة المنسدلة للجوال + تأثير الظهور عند التمرير
+    // ==========================================
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // مراقب الظهور الانسيابي عند التمرير (IntersectionObserver)
+    const revealSections = document.querySelectorAll('.reveal-section');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.12 });
+    revealSections.forEach(sec => revealObserver.observe(sec));
+
+    // ==========================================
+    // 2. نظام الإشعارات الأنيق (Toast Notification)
+    // ==========================================
+    function showToast(message, icon = 'fa-circle-check') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto flex items-center gap-3 px-5 py-3.5 rounded-2xl bg-saudiDark/95 border border-saudiGold text-white shadow-2xl transform transition-all duration-300 translate-y-4 opacity-0';
+      toast.innerHTML = `
+        <i class="fa-solid ${icon} text-saudiGold text-lg"></i>
+        <span class="font-cairo font-bold text-xs sm:text-sm">${message}</span>
+      `;
+      container.appendChild(toast);
+      
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-4', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => toast.remove(), 350);
+      }, 3200);
+    }
+
+    // نسخ النصوص بأمان متوافق مع جميع المتصفحات والـ iFrames
+    function copyText(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ العبارة الوطنية بنجاح 🇸🇦');
+      } catch (err) {
+        showToast('تعذّر النسخ التلقائي، يمكنك تحديد النص يدوياً', 'fa-circle-exclamation');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // ==========================================
+    // 3. تأثير الكتابة الحية في القسم الرئيسي (Typewriter)
+    // ==========================================
+    const heroPhrases = [
+      "يا أبطال الوطن وشعبه",
+      "يا اللّي على عزّ الوطن ساهرين",
+      "نردّدها.. وجنودنا تجسّدها",
+      "لكل من يسهر على أمن هالأرض",
+      "حُماة الوطن.. حفظكم الله وسدد خطاكم"
+    ];
+    let phraseIdx = 0;
+    let charIdx = heroPhrases[0].length;
+    let isDeleting = false;
+    const typewriterEl = document.getElementById('typewriter-text');
+
+    function runTypewriter() {
+      const currentPhrase = heroPhrases[phraseIdx];
+      if (isDeleting) {
+        charIdx--;
+        typewriterEl.textContent = currentPhrase.substring(0, charIdx);
+      } else {
+        charIdx++;
+        typewriterEl.textContent = currentPhrase.substring(0, charIdx);
+      }
+
+      let speed = isDeleting ? 35 : 75;
+      if (!isDeleting && charIdx === currentPhrase.length) {
+        speed = 2400;
+        isDeleting = true;
+      } else if (isDeleting && charIdx === 0) {
+        isDeleting = false;
+        phraseIdx = (phraseIdx + 1) % heroPhrases.length;
+        speed = 350;
+      }
+      setTimeout(runTypewriter, speed);
+    }
+    setTimeout(runTypewriter, 2000);
+
+    // ==========================================
+    // 4. محاكاة علم المملكة العربية السعودية يرفرف بواقعية (Canvas Wave)
+    // ==========================================
+    function initSaudiFlagSimulation() {
+      const canvas = document.getElementById('saudi-flag-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      // إنشاء كانفاس مخفي لرسم تصميم العلم السعودي بدقة عالية ثم تطبيق التموج عليه
+      const offscreen = document.createElement('canvas');
+      const oCtx = offscreen.getContext('2d');
+      offscreen.width = 600;
+      offscreen.height = 400;
+
+      function drawBaseSaudiFlag() {
+        // الخلفية الخضراء الملكية الرسمية (#006C35)
+        const grad = oCtx.createLinearGradient(0, 0, 600, 400);
+        grad.addColorStop(0, '#007a3d');
+        grad.addColorStop(0.5, '#006C35');
+        grad.addColorStop(1, '#00562a');
+        oCtx.fillStyle = grad;
+        oCtx.fillRect(0, 0, 600, 400);
+
+        // إطار داخلي خفيف جداً للجمالية
+        oCtx.strokeStyle = 'rgba(255,255,255,0.08)';
+        oCtx.lineWidth = 4;
+        oCtx.strokeRect(8, 8, 584, 384);
+
+        // رسم الشهادتين بالخط العربي الأصيل (أبيض ناصع)
+        oCtx.fillStyle = '#FFFFFF';
+        oCtx.textAlign = 'center';
+        oCtx.textBaseline = 'middle';
+        oCtx.font = 'bold 54px "Amiri", serif';
+        oCtx.fillText('لَا إِلٰهَ إِلَّا اللّٰهُ مُحَمَّدٌ رَسُولُ اللّٰهِ', 300, 155);
+
+        // رسم السيف العربي المسلوُل أسفل الشهادتين (يتجه مقبضه نحو اليمين / السارية)
+        oCtx.save();
+        oCtx.fillStyle = '#FFFFFF';
+        oCtx.strokeStyle = '#FFFFFF';
+        
+        // نصل السيف الطويل
+        oCtx.beginPath();
+        oCtx.moveTo(135, 252); // رأس السيف يساراً
+        oCtx.quadraticCurveTo(280, 260, 435, 250);
+        oCtx.lineTo(435, 241);
+        oCtx.quadraticCurveTo(280, 249, 135, 252);
+        oCtx.closePath();
+        oCtx.fill();
+
+        // واقي مقبض السيف (Hilt Crossguard)
+        oCtx.beginPath();
+        oCtx.roundRect(433, 228, 7, 36, 3);
+        oCtx.fill();
+
+        // مقبض السيف (Grip)
+        oCtx.beginPath();
+        oCtx.roundRect(440, 241, 34, 10, 3);
+        oCtx.fill();
+
+        // نهاية المقبض الدائرية (Pommel)
+        oCtx.beginPath();
+        oCtx.arc(477, 246, 7, 0, Math.PI * 2);
+        oCtx.fill();
+        oCtx.restore();
+      }
+
+      drawBaseSaudiFlag();
+
+      let phase = 0;
+      function resizeFlagCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+      }
+      window.addEventListener('resize', resizeFlagCanvas);
+      resizeFlagCanvas();
+
+      function renderFlagWave() {
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // السارية على اليمين (x = w)، لذا التموج يبدأ من صفر عند اليمين ويزداد باتجاه اليسار
+        const slices = Math.max(120, Math.floor(w / 2));
+        const sliceW = w / slices;
+        const srcSliceW = offscreen.width / slices;
+
+        for (let i = 0; i < slices; i++) {
+          const x = i * sliceW;
+          // المسافة النسبية عن السارية (0 عند السارية يميناً، 1 عند الطرف الحر يساراً)
+          const distFromPole = (w - x) / w;
+          
+          // معادلة الموجة الواقعية مع تزايد السعة بعيداً عن السارية
+          const waveAngle = distFromPole * 7.5 - phase;
+          const amplitude = Math.pow(distFromPole, 1.35) * (h * 0.085);
+          const yOffset = Math.sin(waveAngle) * amplitude;
+
+          // رسم الشريحة المتموجة
+          const destY = (h * 0.08) + yOffset;
+          const destH = h * 0.84;
+
+          ctx.drawImage(
+            offscreen,
+            i * srcSliceW, 0, srcSliceW + 0.6, offscreen.height,
+            x, destY, sliceW + 0.6, destH
+          );
+
+          // إضافة تظليل وإضاءة الطيّات (Shading & Highlights) لإعطاء عمق قماشي واقعي 3D
+          const shade = Math.cos(waveAngle) * distFromPole;
+          if (shade > 0) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${shade * 0.16})`;
+          } else {
+            ctx.fillStyle = `rgba(0, 15, 8, ${Math.abs(shade) * 0.34})`;
+          }
+          ctx.fillRect(x, destY, sliceW + 0.6, destH);
+        }
+
+        phase += 0.055;
+        requestAnimationFrame(renderFlagWave);
+      }
+
+      renderFlagWave();
+    }
+
+    // ==========================================
+    // 5. خلفية الجزيئات الذهبية والخضراء التفاعلية
+    // ==========================================
+    function initParticles() {
+      const canvas = document.getElementById('particles-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width, height, particles;
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const colors = ['rgba(212, 175, 55, 0.55)', 'rgba(0, 108, 53, 0.65)', 'rgba(52, 211, 153, 0.4)'];
+      particles = Array.from({ length: 48 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() * 2.5 + 0.8,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -Math.random() * 0.45 - 0.15,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      function animateParticles() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.fill();
+        });
+        requestAnimationFrame(animateParticles);
+      }
+      animateParticles();
+    }
+
+    // ==========================================
+    // 6. العارض التفاعلي للشرائح الخمس (مستوحى من صور اعتزاز)
+    // ==========================================
+    const slidesData = [
+      {
+        badgeText: "القوات البحرية والبرية",
+        badgeIcon: "fa-anchor",
+        bgIcon: "fa-anchor",
+        mainQuote: "يا أبطال الوطن وشعبه",
+        subQuote: "بكم يشمخ الوطن وتعلو رايته خفّاقة في كل ميدان، حفظكم الله يا درع البلاد الحصين.",
+        glowClass: "from-saudiEmerald/90 via-saudiGreen/45 to-sky-900/30"
+      },
+      {
+        badgeText: "صقور القوات الجوية",
+        badgeIcon: "fa-jet-fighter-up",
+        bgIcon: "fa-jet-fighter-up",
+        mainQuote: "يا اللّي على عزّ الوطن ساهرين",
+        subQuote: "تحلّقون في سماء المجد عيوناً ساهرة لا تنام، ليظلّ الوطن آمناً مطمئناً تحت راية التوحيد.",
+        glowClass: "from-slate-900/90 via-saudiEmerald/60 to-amber-900/25"
+      },
+      {
+        badgeText: "المرابطون على الجبهات",
+        badgeIcon: "fa-shield-halved",
+        bgIcon: "fa-shield-halved",
+        mainQuote: "نردّدها.. وجنودنا تجسّدها — شكرًا لمن يقف على الجبهات حاميًا لهذه البلاد",
+        subQuote: "تضحياتكم وبطولاتكم على الحد الجنوبي وسام فخر على صدر كل مواطن ومواطنة.",
+        glowClass: "from-saudiGreen/75 via-saudiEmerald/80 to-saudiGold/15"
+      },
+      {
+        badgeText: "حماة الأمن والحدود",
+        badgeIcon: "fa-person-military-rifle",
+        bgIcon: "fa-person-military-rifle",
+        mainQuote: "لكل من يسهر على أمن هالأرض",
+        subQuote: "في ليل الصحراء وعلى قمم الجبال.. سواعدكم القوية تصنع الأمان وتدحر كل معتدٍ.",
+        glowClass: "from-stone-900/90 via-saudiEmerald/65 to-amber-700/25"
+      },
+      {
+        badgeText: "حماة الوطن الأوفياء",
+        badgeIcon: "fa-medal",
+        bgIcon: "fa-medal",
+        mainQuote: "حُماة الوطن.. حفظكم الله وسدد خطاكم",
+        subQuote: "دعواتنا ترافقكم في كل لحظة، بأن ينصركم الله ويثبّت أقدامكم ويجزيكم عن الوطن خير الجزاء.",
+        glowClass: "from-saudiEmerald/90 via-emerald-800/50 to-saudiGold/20"
+      }
+    ];
+
+    let currentSlide = 0;
+    const slideDotsContainer = document.getElementById('slide-dots');
+
+    function renderSlideDots() {
+      slideDotsContainer.innerHTML = '';
+      slidesData.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.setAttribute('aria-label', `الانتقال إلى الشريحة ${idx + 1}`);
+        dot.className = idx === currentSlide
+          ? 'w-8 h-2.5 rounded-full bg-saudiGold transition-all'
+          : 'w-2.5 h-2.5 rounded-full bg-emerald-200/35 hover:bg-saudiGold/70 transition-all';
+        dot.onclick = () => goToSlide(idx);
+        slideDotsContainer.appendChild(dot);
+      });
+    }
+
+    function goToSlide(index) {
+      currentSlide = (index + slidesData.length) % slidesData.length;
+      const data = slidesData[currentSlide];
+
+      document.getElementById('slide-index-display').textContent = currentSlide + 1;
+      document.getElementById('slide-badge-text').textContent = data.badgeText;
+      document.getElementById('slide-badge-icon').className = `fa-solid ${data.badgeIcon}`;
+      document.getElementById('slide-bg-icon').innerHTML = `<i class="fa-solid ${data.bgIcon}"></i>`;
+      document.getElementById('slide-main-quote').textContent = data.mainQuote;
+      document.getElementById('slide-sub-quote').textContent = data.subQuote;
+      document.getElementById('slide-accent-glow').className = `absolute inset-0 bg-gradient-to-tr ${data.glowClass} pointer-events-none transition-all duration-700`;
+
+      renderSlideDots();
+    }
+
+    document.getElementById('prev-slide-btn').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('next-slide-btn').addEventListener('click', () => goToSlide(currentSlide + 1));
+    goToSlide(0);
+
+    // تبديل تلقائي هادئ للشرائح كل 7 ثوانٍ
+    setInterval(() => goToSlide(currentSlide + 1), 7000);
+
+    function copyCurrentSlideQuote() {
+      const data = slidesData[currentSlide];
+      copyText(`يامَال العِز 🇸🇦\n"${data.mainQuote}"\n${data.subQuote}\n#اعتزاز #تعليم_نجران`);
+    }
+
+    // ==========================================
+    // 7. التحية العسكرية التفاعلية والعدادات
+    // ==========================================
+    let totalSalutes = 14920;
+    function sendQuickSalute() {
+      totalSalutes++;
+      document.getElementById('hero-salute-count').textContent = totalSalutes.toLocaleString('en-US');
+      document.getElementById('live-tributes-counter').textContent = totalSalutes.toLocaleString('en-US') + '+';
+      showToast('🫡 تم تسجيل تحيتك العسكرية لجنود الوطن البواسل!');
+    }
+
+    // تحريك العدادات الرقمية عند الظهور
+    const counters = document.querySelectorAll('.counter');
+    const counterObserver = new IntersectionObserver((entries, obs) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseInt(el.getAttribute('data-target'), 10);
+        const suffix = el.getAttribute('data-suffix') || '';
+        let current = 0;
+        const step = Math.max(1, Math.ceil(target / 45));
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= target) {
+            current = target;
+            clearInterval(timer);
+          }
+          el.textContent = current.toLocaleString('en-US') + suffix;
+        }, 30);
+        obs.unobserve(el);
+      });
+    }, { threshold: 0.4 });
+    counters.forEach(c => counterObserver.observe(c));
+
+    // ==========================================
+    // 8. جدار الفخر والاعتزاز التفاعلي (Interactive Wall)
+    // ==========================================
+    const initialMessages = [
+      {
+        id: 1,
+        name: "تركي محمد بالحارث (موظف إداري)",
+        region: "مدرسة المغيرة بن شعبة - نجران",
+        message: "يامَال العِز يا حماة الحد الجنوبي.. نفخر بكم في مدرسة المغيرة بن شعبة المتوسطة والثانوية وفي كل شبر من مملكتنا الغالية، حفظكم الله وسدد خطاكم.",
+        salutes: 185,
+        liked: false,
+        time: "مبادرة اعتزاز"
+      },
+      {
+        id: 2,
+        name: "أ. جمال عبدالله عسيري (مدير المدرسة)",
+        region: "مدرسة المغيرة بن شعبة - نجران",
+        message: "تحية فخر وإجلال لجنودنا البواسل المرابطين على ثغور الوطن، بكم يشمخ الوطن وتعلو راية التوحيد خفاقة.",
+        salutes: 164,
+        liked: false,
+        time: "مبادرة اعتزاز"
+      },
+      {
+        id: 3,
+        name: "طلاب مدرسة المغيرة بن شعبة",
+        region: "نجران",
+        message: "نردّدها بكل فخر: يامَال العِز يا أبطال الوطن وشعبه.. أنتم قدوتنا في الشجاعة والتضحية.",
+        salutes: 215,
+        liked: false,
+        time: "منذ ساعة"
+      },
+      {
+        id: 4,
+        name: "فهد بن سلطان الحربي",
+        region: "المدينة المنورة",
+        message: "يا اللّي على عزّ الوطن ساهرين.. جزاكم الله عن الإسلام والمسلمين خير الجزاء وأدام علينا نعمة الأمن والأمان.",
+        salutes: 84,
+        liked: false,
+        time: "منذ ساعتين"
+      }
+    ];
+
+    function renderMessagesWall() {
+      const grid = document.getElementById('messages-wall-grid');
+      grid.innerHTML = '';
+
+      initialMessages.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'camo-card-desert rounded-2xl p-5 border border-saudiGold/30 flex flex-col justify-between shadow-lg hover:border-saudiGold transition-all';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-saudiGreen/70 border border-saudiGold/40 flex items-center justify-center text-saudiGold font-cairo font-bold text-sm">
+                  ${item.name.trim().charAt(0)}
+                </div>
+                <div>
+                  <h4 class="font-cairo font-bold text-sm text-white leading-tight">${escapeHTML(item.name)}</h4>
+                  <span class="text-[11px] text-saudiGold flex items-center gap-1">
+                    <i class="fa-solid fa-location-dot text-[9px]"></i> ${escapeHTML(item.region)}
+                  </span>
+                </div>
+              </div>
+              <span class="text-[10px] text-emerald-200/60">${item.time}</span>
+            </div>
+            <p class="text-sm text-emerald-50/95 leading-relaxed mb-4">
+              "${escapeHTML(item.message)}"
+            </p>
+          </div>
+          <div class="pt-3 border-t border-saudiGold/15 flex items-center justify-between">
+            <button onclick="toggleCardSalute(${item.id})" class="px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${item.liked ? 'bg-saudiGold text-saudiDark' : 'bg-saudiGreen/50 hover:bg-saudiGreen text-emerald-100 border border-saudiGold/30'}">
+              <span>🫡</span>
+              <span>تحية عسكرية</span>
+              <span class="font-mono font-extrabold">(${item.salutes})</span>
+            </button>
+            <button onclick="copyText('${escapeHTML(item.message).replace(/'/g, "\\'")} - ${escapeHTML(item.name)}')" aria-label="نسخ الرسالة" class="text-emerald-200/60 hover:text-saudiGold text-xs p-1.5">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function toggleCardSalute(id) {
+      const msg = initialMessages.find(m => m.id === id);
+      if (!msg) return;
+      if (!msg.liked) {
+        msg.salutes++;
+        msg.liked = true;
+        sendQuickSalute();
+      } else {
+        msg.salutes--;
+        msg.liked = false;
+      }
+      renderMessagesWall();
+    }
+
+    function fillQuickMsg(text) {
+      document.getElementById('sender-message').value = text;
+    }
+
+    document.getElementById('tribute-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('sender-name');
+      const regionInput = document.getElementById('sender-region');
+      const msgInput = document.getElementById('sender-message');
+
+      const name = nameInput.value.trim();
+      const region = regionInput.value;
+      const message = msgInput.value.trim();
+
+      if (!name || !message) return;
+
+      initialMessages.unshift({
+        id: Date.now(),
+        name,
+        region,
+        message,
+        salutes: 1,
+        liked: true,
+        time: "الآن"
+      });
+
+      renderMessagesWall();
+      sendQuickSalute();
+      nameInput.value = '';
+      msgInput.value = '';
+      showToast('تمت إضافة رسالتك إلى جدار الاعتزاز بنجاح 🎖️');
+    });
+
+    renderMessagesWall();
+
+    // ==========================================
+    // 9. مولّد بطاقة اعتزاز الرقمية (Canvas Card Generator)
+    // ==========================================
+    let selectedCardTheme = 'emerald';
+    const cardCanvas = document.getElementById('card-preview-canvas');
+    const cardCtx = cardCanvas.getContext('2d');
+
+    function setCardTheme(theme) {
+      selectedCardTheme = theme;
+      const btnEmerald = document.getElementById('theme-btn-emerald');
+      const btnDesert = document.getElementById('theme-btn-desert');
+      if (theme === 'emerald') {
+        btnEmerald.className = 'py-2.5 px-3 rounded-xl bg-saudiGreen border-2 border-saudiGold text-white text-xs font-bold flex items-center justify-center gap-2';
+        btnDesert.className = 'py-2.5 px-3 rounded-xl bg-stone-800 border border-saudiGold/30 text-stone-200 text-xs font-bold flex items-center justify-center gap-2';
+      } else {
+        btnDesert.className = 'py-2.5 px-3 rounded-xl bg-stone-800 border-2 border-saudiGold text-white text-xs font-bold flex items-center justify-center gap-2';
+        btnEmerald.className = 'py-2.5 px-3 rounded-xl bg-saudiGreen/50 border border-saudiGold/30 text-emerald-100 text-xs font-bold flex items-center justify-center gap-2';
+      }
+      renderCardPreview();
+    }
+
+    function renderCardPreview() {
+      const w = cardCanvas.width;
+      const h = cardCanvas.height;
+      const phrase = document.getElementById('card-phrase-select').value;
+      const customName = document.getElementById('card-custom-name').value.trim();
+
+      // الخلفية المتدرجة حسب النمط
+      const bgGrad = cardCtx.createLinearGradient(0, 0, w, h);
+      if (selectedCardTheme === 'emerald') {
+        bgGrad.addColorStop(0, '#013220');
+        bgGrad.addColorStop(0.5, '#006C35');
+        bgGrad.addColorStop(1, '#021b12');
+      } else {
+        bgGrad.addColorStop(0, '#2c2923');
+        bgGrad.addColorStop(0.5, '#3f3a2e');
+        bgGrad.addColorStop(1, '#181a15');
+      }
+      cardCtx.fillStyle = bgGrad;
+      cardCtx.fillRect(0, 0, w, h);
+
+      // رسم نمط تمويه عسكري هندسي خفيف
+      cardCtx.fillStyle = selectedCardTheme === 'emerald' ? 'rgba(212, 175, 55, 0.06)' : 'rgba(194, 178, 128, 0.08)';
+      const blocks = [
+        [40, 80, 140, 70], [560, 140, 180, 90], [100, 420, 160, 80],
+        [520, 560, 200, 100], [60, 720, 170, 85], [340, 260, 130, 65]
+      ];
+      blocks.forEach(([bx, by, bw, bh]) => {
+        cardCtx.fillRect(bx, by, bw, bh);
+      });
+
+      // إطار ذهبي مزدوج فاخر
+      cardCtx.strokeStyle = '#D4AF37';
+      cardCtx.lineWidth = 4;
+      cardCtx.strokeRect(28, 28, w - 56, h - 56);
+      cardCtx.strokeStyle = 'rgba(212, 175, 55, 0.35)';
+      cardCtx.lineWidth = 1.5;
+      cardCtx.strokeRect(42, 42, w - 84, h - 84);
+
+      // شريط ترويسة أبيض علوي أنيق يضم شعار وزارة التعليم الرسمي + شعار اعتزاز
+      cardCtx.save();
+      cardCtx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+      cardCtx.beginPath();
+      cardCtx.roundRect(w / 2 - 270, 56, 540, 132, 22);
+      cardCtx.fill();
+      cardCtx.strokeStyle = '#D4AF37';
+      cardCtx.lineWidth = 2;
+      cardCtx.stroke();
+
+      // رسم قوس الكتاب المفتوح لشعار وزارة التعليم في البطاقة (يسار الترويسة)
+      const moeOriginX = w / 2 - 235;
+      const moeOriginY = 66;
+      const moeScale = 1.05;
+      const moeDots = [
+        // جناح أيسر علوي
+        [14,14,6.8,'#008B7D'],[31,16,6.3,'#008F81'],[47,20,5.7,'#009485'],[62,26,5.0,'#009989'],[76,33,4.3,'#009E8E'],
+        // جناح أيسر أوسط
+        [14,31,5.8,'#009687'],[31,33,5.3,'#009B8C'],[47,37,4.7,'#00A191'],[62,42,4.1,'#00A696'],[76,48,3.5,'#00AC9B'],
+        // جناح أيسر سفلي
+        [14,47,4.9,'#00A696'],[31,49,4.4,'#00AC9B'],[47,53,3.9,'#00B1A0'],[62,58,3.4,'#00B5A3'],
+        // عمود المنتصف
+        [90,41,3.8,'#008B7D'],[90,54,3.3,'#00A393'],[90,66,2.8,'#00B5A3'],
+        // جناح أيمن علوي
+        [104,33,4.3,'#009E8E'],[118,26,5.0,'#009989'],[133,20,5.7,'#009485'],[149,16,6.3,'#008F81'],[166,14,6.8,'#008B7D'],
+        // جناح أيمن أوسط
+        [104,48,3.5,'#00AC9B'],[118,42,4.1,'#00A696'],[133,37,4.7,'#00A191'],[149,33,5.3,'#009B8C'],[166,31,5.8,'#009687'],
+        // جناح أيمن سفلي
+        [118,58,3.4,'#00B5A3'],[133,53,3.9,'#00B1A0'],[149,49,4.4,'#00AC9B'],[166,47,4.9,'#00A696']
+      ];
+      moeDots.forEach(([dx, dy, dr, col]) => {
+        cardCtx.beginPath();
+        cardCtx.arc(moeOriginX + dx * moeScale, moeOriginY + dy * moeScale, dr * moeScale, 0, Math.PI * 2);
+        cardCtx.fillStyle = col;
+        cardCtx.fill();
+      });
+
+      // نص وزارة التعليم تحت القوس
+      const moeCenterX = moeOriginX + 90 * moeScale;
+      cardCtx.textAlign = 'center';
+      cardCtx.fillStyle = '#008B7D';
+      cardCtx.font = '900 22px "Cairo", sans-serif';
+      cardCtx.fillText('وزارة التعليم', moeCenterX, 158);
+      cardCtx.fillStyle = '#8A8D8F';
+      cardCtx.font = 'bold 12px "Tajawal", sans-serif';
+      cardCtx.fillText('Ministry of Education', moeCenterX, 176);
+
+      // خط فاصل عمودي بين الشعارين
+      cardCtx.beginPath();
+      cardCtx.moveTo(w / 2 + 10, 74);
+      cardCtx.lineTo(w / 2 + 10, 172);
+      cardCtx.strokeStyle = '#cbd5e1';
+      cardCtx.lineWidth = 2;
+      cardCtx.stroke();
+
+      // شعار اعتزاز (يمين الترويسة)
+      cardCtx.fillStyle = '#1e293b';
+      cardCtx.font = '900 34px "Cairo", sans-serif';
+      cardCtx.fillText('اعتزاز', w / 2 + 145, 126);
+      cardCtx.fillStyle = '#006C35';
+      cardCtx.font = '800 15px "Cairo", sans-serif';
+      cardCtx.fillText('EATIZAZ', w / 2 + 145, 152);
+      cardCtx.restore();
+
+      // الشعار الرئيسي: يامَال العِز
+      cardCtx.textAlign = 'center';
+      cardCtx.fillStyle = '#FFFFFF';
+      cardCtx.font = '900 102px "Cairo", sans-serif';
+      cardCtx.fillText('يامَـال', w / 2, 315);
+
+      cardCtx.fillStyle = '#D4AF37';
+      cardCtx.font = '900 108px "Cairo", sans-serif';
+      cardCtx.fillText('العِـز', w / 2, 435);
+
+      // شريطة الاعتزاز الزخرفية أسفل كلمة العز
+      cardCtx.save();
+      cardCtx.translate(w / 2 - 42, 455);
+      cardCtx.fillStyle = '#22c55e';
+      cardCtx.beginPath();
+      cardCtx.moveTo(28, 0);
+      cardCtx.lineTo(12, 38);
+      cardCtx.lineTo(27, 30);
+      cardCtx.lineTo(42, 40);
+      cardCtx.lineTo(57, 30);
+      cardCtx.lineTo(72, 38);
+      cardCtx.lineTo(56, 0);
+      cardCtx.lineTo(42, 14);
+      cardCtx.closePath();
+      cardCtx.fill();
+      cardCtx.restore();
+
+      // خط فاصل ذهبي أنيق
+      cardCtx.beginPath();
+      cardCtx.moveTo(140, 525);
+      cardCtx.lineTo(w - 140, 525);
+      cardCtx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+      cardCtx.lineWidth = 2;
+      cardCtx.stroke();
+
+      // رسم العبارة الوطنية المختارة مع التفاف الأسطر التلقائي
+      cardCtx.fillStyle = '#F8FAFC';
+      cardCtx.font = '800 40px "Cairo", sans-serif';
+      wrapCanvasText(cardCtx, phrase, w / 2, 595, w - 140, 56);
+
+      // رسم اسم المهدي أو المدرسة إن وُجد
+      if (customName) {
+        cardCtx.fillStyle = 'rgba(212, 175, 55, 0.16)';
+        cardCtx.beginPath();
+        cardCtx.roundRect(w / 2 - 290, 725, 580, 54, 16);
+        cardCtx.fill();
+        cardCtx.strokeStyle = 'rgba(212, 175, 55, 0.5)';
+        cardCtx.lineWidth = 1.5;
+        cardCtx.stroke();
+
+        cardCtx.fillStyle = '#F3E5AB';
+        cardCtx.font = '700 22px "Cairo", sans-serif';
+        cardCtx.fillText(`إهداء من: ${customName}`, w / 2, 760);
+      }
+
+      // تذييل البطاقة بهوية الإدارة العامة للتعليم بمنطقة نجران ومدرسة المغيرة بن شعبة
+      const footerGrad = cardCtx.createLinearGradient(28, h - 125, w - 28, h - 28);
+      footerGrad.addColorStop(0, '#006C35');
+      footerGrad.addColorStop(1, '#044a38');
+      cardCtx.fillStyle = footerGrad;
+      cardCtx.fillRect(30, h - 122, w - 60, 92);
+
+      cardCtx.fillStyle = '#FFFFFF';
+      cardCtx.font = '800 20px "Cairo", sans-serif';
+      cardCtx.textAlign = 'right';
+      cardCtx.fillText('الإدارة العامة للتعليم بمنطقة نجران', w - 55, h - 84);
+
+      cardCtx.fillStyle = '#F3E5AB';
+      cardCtx.font = '700 16px "Cairo", sans-serif';
+      cardCtx.fillText('مدرسة المغيرة بن شعبة المتوسطة والثانوية | مبادرة: تركي بالحارث • مدير المدرسة: أ. جمال عسيري', w - 55, h - 52);
+    }
+
+    // دالة مساعدة لتقسيم النصوص الطويلة داخل الكانفاس
+    function wrapCanvasText(context, text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      const lines = [];
+
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = context.measureText(testLine);
+        if (metrics.width > maxWidth && n > 0) {
+          lines.push(line.trim());
+          line = words[n] + ' ';
+        } else {
+          line = testLine;
+        }
+      }
+      lines.push(line.trim());
+      lines.forEach((l, idx) => {
+        context.fillText(l, x, y + idx * lineHeight);
+      });
+    }
+
+    document.getElementById('card-phrase-select').addEventListener('change', renderCardPreview);
+    document.getElementById('card-custom-name').addEventListener('input', renderCardPreview);
+
+    function downloadCardImage() {
+      try {
+        const link = document.createElement('a');
+        link.download = 'بطاقة-يامال-العز-اعتزاز.png';
+        link.href = cardCanvas.toDataURL('image/png');
+        link.click();
+        showToast('جاري تحميل بطاقة اعتزاز بجودة عالية 🖼️');
+      } catch (err) {
+        showToast('حدث خطأ أثناء تجهيز الصورة', 'fa-circle-exclamation');
+      }
+    }
+
+    function copyCardShareText() {
+      const phrase = document.getElementById('card-phrase-select').value;
+      const customName = document.getElementById('card-custom-name').value.trim();
+      const senderLine = customName ? `\nإهداء من: ${customName}` : '';
+      copyText(`🇸🇦 يامَال العِز — مبادرة اعتزاز\n"${phrase}"${senderLine}\nالإدارة العامة للتعليم بمنطقة نجران\nSITES.MOE.GOV.SA/NAJRAN`);
+    }
+
+    // ==========================================
+    // 10. التشغيل عند اكتمال تحميل الصفحة والخطوط
+    // ==========================================
+    window.onload = function () {
+      initSaudiFlagSimulation();
+      initParticles();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          renderCardPreview();
+        });
+      } else {
+        renderCardPreview();
+      }
+    };
+  </script>
+</body>
+</html>
