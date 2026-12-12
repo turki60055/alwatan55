@@ -1,783 +1,17 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" class="scroll-smooth"><head><script data-bard-client-injected="true">
-  document.addEventListener('input', (event) => {
-    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
-      const clonedDoc = document.cloneNode(true);
-      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
-      injectedScripts.forEach(el => el.remove());
-      window.parent.postMessage({
-        type: 'inlineEdit',
-        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
-      }, '*');
-    }
-  });
-</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const SCROLL_KEYS = new Set([
-    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
-  ]);
-  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
-
-  function isTextEntryTarget(target) {
-    if (!target) return false;
-    const tagName = target.tagName;
-    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
-        tagName === 'SELECT' || target.isContentEditable === true;
-  }
-
-  // An element absorbs the key only if it both overflows on the axis being
-  // scrolled and is configured to scroll on that axis. The cheap dimension
-  // test runs first because getComputedStyle forces a style recalc, and this
-  // runs on every keypress. Each axis is read from its own longhand: the
-  // 'overflow' shorthand serializes as two values when the axes differ, which
-  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
-  function canScroll(node, horizontal) {
-    const overflows = horizontal ? node.scrollWidth > node.clientWidth
-                                 : node.scrollHeight > node.clientHeight;
-    if (!overflows) return false;
-    const style = window.getComputedStyle(node);
-    const overflow = horizontal ? style.overflowX : style.overflowY;
-    return overflow === 'auto' || overflow === 'scroll';
-  }
-
-  // Walks up from the event target so nested scrollers keep their behavior.
-  // <body> is included because pages that pin the root height make it the
-  // scroll container.
-  function hasScrollableAncestor(target, horizontal) {
-    let node = target;
-    while (node && node !== document.documentElement) {
-      if (canScroll(node, horizontal)) return true;
-      node = node.parentElement;
-    }
-    return false;
-  }
-
-  function rootCanScroll(horizontal) {
-    const scroller = document.scrollingElement || document.documentElement;
-    if (!scroller) return false;
-    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
-    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
-                      : scroller.scrollHeight > window.innerHeight + 1;
-  }
-
-  window.addEventListener('keydown', function(event) {
-    if (!SCROLL_KEYS.has(event.key)) return;
-    if (event.defaultPrevented) return;
-    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
-    // reserved for shortcuts, so none of them are scroll intent.
-    if (event.altKey || event.metaKey || event.ctrlKey) return;
-
-    const target = event.target;
-    if (isTextEntryTarget(target)) return;
-
-    // Anything that can still absorb the scroll gets to keep it.
-    const horizontal = HORIZONTAL_KEYS.has(event.key);
-    if (rootCanScroll(horizontal)) return;
-    if (hasScrollableAncestor(target, horizontal)) return;
-
-    event.preventDefault();
-  }, {capture: true, passive: false});
-})();</script><script data-bard-client-injected="true">
-let realOriginalGetUserMedia = null;
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
-}
-
-(function() {
-  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
-    try {
-      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
-        get: function() {
-          return undefined; // Or throw an error
-        },
-        configurable: false
-      });
-    } catch (error) {
-      console.error("Error defining prototype getter:", error);
-    }
-  }
-})();
-
-(function() {
-  const pendingMediaResolvers = {};
-  let nextMediaPromiseId = 0;
-
-  function requestMediaPermissions(constraints) {
-    const mediaPromiseId = nextMediaPromiseId++;
-    const promise = new Promise((resolve, reject) => {
-      pendingMediaResolvers[mediaPromiseId] = (granted) => {
-        delete pendingMediaResolvers[mediaPromiseId];
-        resolve(granted);
-      };
-    });
-
-    window.parent.postMessage({
-      type: 'requestMediaPermission',
-      constraints: constraints,
-      promiseId: mediaPromiseId,
-    }, '*');
-
-    return promise;
-  }
-
-  let originalGetUserMedia = realOriginalGetUserMedia;
-
-  function interceptGetUserMedia() {
-    if (navigator.mediaDevices) {
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-        value: function(constraints) {
-          return requestMediaPermissions(constraints).then((granted) => {
-            if (granted) {
-              if (originalGetUserMedia) {
-                return originalGetUserMedia(constraints);
-              } else {
-                throw new Error("Original getUserMedia not available.");
-              }
-            } else {
-              throw new DOMException('Permission denied', 'NotAllowedError');
-            }
-          });
-        },
-        writable: false,
-        configurable: false
-      });
-    }
-  }
-
-  interceptGetUserMedia();
-
-  const observer = new MutationObserver(function(mutationsList, observer) {
-    for (const mutation of mutationsList) {
-      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
-        interceptGetUserMedia();
-      } else if (mutation.type === 'childList' && mutation.addedNodes) {
-        mutation.addedNodes.forEach(node => {
-          if (node === navigator.mediaDevices) {
-            interceptGetUserMedia();
-          }
-        });
-      }
-    }
-  });
-
-  function interceptSpeechRecognition() {
-    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-      return;
-    }
-
-    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const SpeechRecognitionWrapper = function(...args) {
-      const recognizer = new OriginalSpeechRecognition(...args);
-      const originalStart = recognizer.start.bind(recognizer);
-
-      recognizer.start = function() {
-        requestMediaPermissions({ audio: true }).then(granted => {
-          if (granted) {
-            originalStart();
-          } else {
-            const errorEvent = new SpeechRecognitionErrorEvent('error');
-            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
-            recognizer.dispatchEvent(errorEvent);
-          }
-        });
-      };
-
-      return recognizer;
-    };
-
-    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
-    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
-
-    if (window.SpeechRecognition) {
-      window.SpeechRecognition = SpeechRecognitionWrapper;
-    }
-    if (window.webkitSpeechRecognition) {
-      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
-    }
-  }
-
-  interceptSpeechRecognition();
-
-  window.addEventListener('message', function(event) {
-    if (event.data) {
-      if (event.data.type === 'resolveMediaPermission') {
-        const { promiseId, granted } = event.data;
-        if (pendingMediaResolvers[promiseId]) {
-          pendingMediaResolvers[promiseId](granted);
-        }
-      }
-    }
-  });
-
-})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
-function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
-
- Copyright The Closure Library Authors.
- SPDX-License-Identifier: Apache-2.0
-*/
-function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
-let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
-null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
-G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
-16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
-(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
-(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
-url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
-</script><script data-bard-client-injected="true">((function(modelInformation) {
-  const originalFetch = window.fetch;
-  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
-  let googleLlmBaseApiUrls = [
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
-    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
-  ];
-  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-    );
-  });
-  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
-    googleLlmBaseApiUrls.push(
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
-      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
-    );
-  });
-
-  const pendingFetchResolvers = {};
-  let nextPromiseId = 0;
-
-  function handleStringInput(input, optionsArgument) {
-    const actualUrl = input;
-    const fetchCallArgs = [actualUrl, optionsArgument];
-    const effectiveOptions = optionsArgument || {};
-    const bodyForApiKeyCheck = effectiveOptions.body;
-    const bodyForPostMessage = effectiveOptions.body;
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  function handleRequestInput(input, optionsArgument) {
-    const actualUrl = input.url;
-    const fetchCallArgs = [input, optionsArgument];
-    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (optionsArgument) {
-      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
-      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
-      if ('body' in optionsArgument) {
-        bodyForApiKeyCheck = optionsArgument.body;
-        bodyForPostMessage = optionsArgument.body;
-      } else {
-        bodyForApiKeyCheck = undefined;
-        bodyForPostMessage = input.body;
-      }
-    } else {
-      bodyForApiKeyCheck = undefined;
-      bodyForPostMessage = input.body;
-    }
-    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
-  }
-
-  window.fetch = function(input, optionsArgument) {
-    let actualUrl;
-    let fetchCallArgs;
-    let effectiveOptions = {};
-    let bodyForApiKeyCheck;
-    let bodyForPostMessage;
-
-    if (typeof input === 'string') {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
-    } else if (input instanceof Request) {
-      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
-    } else {
-      return originalFetch.apply(window, [input, optionsArgument]);
-    }
-
-    effectiveOptions.method = effectiveOptions.method || 'GET';
-    if (!effectiveOptions.headers) {
-      effectiveOptions.headers = new Headers();
-    }
-
-
-    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
-      let apiKeyIsNull = true;
-
-      const regex = new RegExp("models/([^:]+)");
-      const modelNameMatch = actualUrl.match(regex);
-      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
-
-
-      try {
-        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
-        const apiKeyParam = urlObject.searchParams.get('key');
-        if (apiKeyParam) {
-          apiKeyIsNull = false;
-        }
-      } catch (e) {
-        // Continue checks even if URL parsing fails
-      }
-
-      if (apiKeyIsNull && effectiveOptions.headers) {
-        const h = new Headers(effectiveOptions.headers);
-        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
-        if (apiKeyHeaderValue) {
-          apiKeyIsNull = false;
-          return originalFetch.apply(window, fetchCallArgs);
-        }
-      }
-
-      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
-        try {
-          const bodyData = JSON.parse(bodyForApiKeyCheck);
-          if (bodyData && bodyData.apiKey) {
-            apiKeyIsNull = false;
-            return originalFetch.apply(window, fetchCallArgs);
-          }
-        } catch (e) {
-          // Ignore JSON parsing errors
-        }
-      }
-
-      if(apiKeyIsNull) {
-        const promiseId = nextPromiseId++;
-        const promise = new Promise((resolve) => {
-          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
-            delete pendingFetchResolvers[promiseId];
-            resolve(resolvedResponse);
-          };
-        });
-
-        let serializedBodyForPostMessage;
-        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
-            serializedBodyForPostMessage = bodyForPostMessage;
-        } else if (bodyForPostMessage instanceof ReadableStream) {
-            serializedBodyForPostMessage = null;
-        } else {
-            try {
-                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
-            } catch (e) {
-                serializedBodyForPostMessage = null;
-            }
-        }
-
-        const messageOptions = {
-            method: effectiveOptions.method,
-            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
-            body: serializedBodyForPostMessage
-        };
-
-        window.parent.postMessage({
-          type: 'requestFetch',
-          url: actualUrl,
-          modelName: modelName,
-          options: messageOptions,
-          promiseId: promiseId,
-        }, '*');
-
-        return promise;
-      }
-      return originalFetch.apply(window, fetchCallArgs);
-    }
-    return originalFetch.apply(window, fetchCallArgs);
-  };
-
-  window.addEventListener('message', function(event) {
-    if (event.data && event.data.type === 'resolveFetch') {
-      const { promiseId, response } = event.data;
-      if (pendingFetchResolvers[promiseId]) {
-        try {
-          const reconstructedResponse = new Response(response.body, {
-            status: response.status,
-            statusText: response.statusText,
-            headers: new Headers(response.headers),
-          });
-          pendingFetchResolvers[promiseId](reconstructedResponse);
-        } catch (error) {
-          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
-        }
-      }
-    }
-  });
-
-}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
-  const OVERLAY_SELECTOR =
-    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
-
-  function isVisibleOverlay(element) {
-    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
-      return false;
-    }
-    if (window.getComputedStyle(element).visibility === 'hidden') {
-      return false;
-    }
-    for (let cur = element; cur; cur = cur.parentElement) {
-      if (window.getComputedStyle(cur).display === 'none') {
-        return false;
-      }
-    }
-    return true;
-  }
-
-  function hasOpenOverlay() {
-    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
-    for (let i = 0; i < candidates.length; i++) {
-      if (isVisibleOverlay(candidates[i])) {
-        return true;
-      }
-    }
-    try {
-      if (document.querySelector('[popover]:popover-open')) {
-        return true;
-      }
-    } catch (e) {
-      // Ignore engines that do not support :popover-open.
-    }
-    return false;
-  }
-
-  function isNonEmptySearchInput(target) {
-    return (
-      Boolean(target) &&
-      target.tagName === 'INPUT' &&
-      typeof target.type === 'string' &&
-      target.type.toLowerCase() === 'search' &&
-      typeof target.value === 'string' &&
-      target.value.length > 0
-    );
-  }
-
-  function shouldIgnoreEscape(event) {
-    return (
-      event.key !== 'Escape' ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      event.isComposing ||
-      event.repeat ||
-      event.keyCode === 229 ||
-      isNonEmptySearchInput(event.target)
-    );
-  }
-
-  let shouldIgnoreCaptureState = false;
-
-  window.addEventListener(
-    'keydown',
-    function(event) {
-      if (event.key === 'Escape') {
-        shouldIgnoreCaptureState =
-          hasOpenOverlay() || isNonEmptySearchInput(event.target);
-      }
-    },
-    {capture: true},
-  );
-
-  window.addEventListener('keydown', function(event) {
-    if (
-      shouldIgnoreEscape(event) ||
-      event.defaultPrevented ||
-      shouldIgnoreCaptureState
-    ) {
-      return;
-    }
-    const wasBlockedOnCapture = shouldIgnoreCaptureState;
-    queueMicrotask(function() {
-      if (event.defaultPrevented || wasBlockedOnCapture) {
-        return;
-      }
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({'type': 'escapeKey'}, '*');
-      }
-    });
-  });
-})();</script><script data-bard-client-injected="true">(function() {
-  function normalizeSlug(str) {
-    try {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^p{L}p{N}s_-]/gu, '')
-        .replace(/s+/g, '-');
-    } catch (e) {
-      return str
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9s_-]/g, '')
-        .replace(/s+/g, '-');
-    }
-  }
-
-  function findTargetElement(hash) {
-    if (!hash || hash === '#') {
-      return null;
-    }
-    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
-    let decodedId = rawId;
-    try {
-      decodedId = decodeURIComponent(rawId);
-    } catch (e) {
-      // Ignore URI malformed errors.
-    }
-
-    // 1. Direct ID match (raw and decoded).
-    let target = document.getElementById(rawId) || document.getElementById(decodedId);
-    if (target) {
-      return target;
-    }
-
-    // 2. Name attribute match (<a name="...">).
-    try {
-      if (typeof CSS !== 'undefined' && CSS.escape) {
-        target =
-          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
-          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
-      } else {
-        const namedElements = document.getElementsByName(rawId);
-        if (namedElements && namedElements.length > 0) {
-          return namedElements[0];
-        }
-      }
-    } catch (e) {
-      // Ignore querySelector syntax errors.
-    }
-    if (target) {
-      return target;
-    }
-
-    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
-    const targetSlug = normalizeSlug(decodedId);
-    if (targetSlug) {
-      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
-        if (normalizeSlug(heading.textContent || '') === targetSlug) {
-          return heading;
-        }
-      }
-    }
-
-    return null;
-  }
-
-  document.addEventListener('click', function(event) {
-    const target = event.target;
-    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
-    if (!anchor) {
-      return;
-    }
-
-    const href = anchor.getAttribute('href');
-    if (
-      !href ||
-      href.trim().toLowerCase().startsWith('javascript:') ||
-      anchor.hasAttribute('download')
-    ) {
-      return;
-    }
-
-    // Check if the link is an in-page hash / anchor link.
-    if (href.startsWith('#')) {
-      event.preventDefault();
-      const targetElement = findTargetElement(href);
-      if (targetElement) {
-        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-      }
-      return;
-    }
-
-    // Check if the URL has the same origin/pathname but with a hash.
-    try {
-      const url = new URL(anchor.href, window.location.href);
-      if (
-        url.hash &&
-        url.origin === window.location.origin &&
-        url.pathname === window.location.pathname
-      ) {
-        event.preventDefault();
-        const targetElement = findTargetElement(url.hash);
-        if (targetElement) {
-          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
-        }
-        return;
-      }
-    } catch (e) {
-      // Fall through if URL parsing fails.
-    }
-
-    // For all external or full navigation links, prevent iframe-level navigation
-    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
-    // safely in a new tab/window.
-    if (anchor.target !== '_blank') {
-      event.preventDefault();
-      window.open(anchor.href, '_blank', 'noopener,noreferrer');
-    }
-  }, {capture: true});
-})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
-</script><script data-bard-client-injected="true">(function() {
-  const originalConsoleLog = console.log;
-  const originalConsoleError = console.error;
-
-    /**
-   * Normalizes an error event or a promise rejection reason into a structured error object.
-   * @param {*} errorEventOrReason The error object or reason.
-   * @return {object} Structured error data { message, name, stack }.
-   */
-  function getErrorObject(errorEventOrReason) {
-    if (errorEventOrReason instanceof Error) {
-      return {
-        message: errorEventOrReason.message,
-        name: errorEventOrReason.name,
-        stack: errorEventOrReason.stack,
-      };
-    }
-    // Fallback for non-Error objects.
-    try {
-      return {
-        message: JSON.stringify(errorEventOrReason),
-        name: 'UnknownErrorType',
-        stack: null,
-      };
-    } catch (e) {
-      return {
-        message: String(errorEventOrReason),
-        name: 'UnknownErrorTypeNonStringifiable',
-        stack: null,
-      };
-    }
-  }
-
-  /**
-   * Converts an array of arguments (from log/error) into a single string.
-   * Handles Error objects specially to include their message and stack.
-   * @param {Array<*>} args - Arguments passed to console methods.
-   * @return {string} A string representation of the arguments.
-   */
-  function stringifyArgs(args) {
-    return args
-      .map((arg) => {
-        if (arg instanceof Error) {
-          const {message, stack} = arg;
-          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
-        }
-        if (typeof arg === 'object' && arg !== null) {
-          try {
-            return JSON.stringify(arg);
-          } catch (error) {
-            return '[Circular Object]';
-          }
-        } else {
-          return String(arg);
-        }
-      })
-      .join(' ');
-  }
-
-  console.log = function(...args) {
-    const logString = stringifyArgs(args);
-    window.parent.postMessage({ type: 'log', message: logString }, '*');
-    originalConsoleLog.apply(console, args);
-  };
-
-  console.error = function(...args) {
-    let errorData;
-    if (args.length > 0 && args[0] instanceof Error) {
-      const err = args[0];
-      // If the first arg is an Error, capture its details.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        ...getErrorObject(err),
-        rawArgsString: stringifyArgs(args.slice(1)),
-        timestamp: new Date().toISOString(),
-      };
-    } else {
-      // If not an Error object, treat all args as a general error message.
-      errorData = {
-        type: 'error',
-        source: 'CONSOLE_ERROR',
-        message: stringifyArgs(args),
-        name: 'ConsoleLoggedError',
-        stack: null,
-        timestamp: new Date().toISOString(),
-      };
-    }
-    window.parent.postMessage(errorData, '*');
-    originalConsoleError.apply(console, args);
-  };
-
-  // Listen for global unhandled synchronous errors.
-  window.addEventListener('error', function(event) {
-    const errorDetails = event.error ? getErrorObject(event.error) : {
-      message: event.message,
-      name: 'GlobalError',
-      stack: null,
-      filename: event.filename,
-      lineno: event.lineno,
-      colno: event.colno,
-    };
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'global',
-      ...errorDetails,
-      message: errorDetails.message || event.message,
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-  // Listen for unhandled promise rejections (asynchronous errors).
-  window.addEventListener('unhandledrejection', function(event) {
-    const errorDetails = getErrorObject(event.reason);
-
-    window.parent.postMessage({
-      type: 'error',
-      source: 'unhandledrejection',
-      ...errorDetails,
-      message: errorDetails.message || 'Unhandled Promise Rejection',
-      timestamp: new Date().toISOString(),
-    }, '*');
-  });
-
-})();</script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>يامَال العِز | اعتزاز - تمجيد جنود الوطن البواسل</title>
   
   <!-- استيراد الخطوط العربية الاحترافية من Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&amp;family=Cairo:wght@400;600;700;800;900&amp;family=Tajawal:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   
   <!-- مكتبة Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- مكتبة JSZip لإنشاء وتحميل ملف ZIP جاهز للرفع على GitHub -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" crossorigin="anonymous"></script>
   
   <!-- إعدادات ألوان وخطوط Tailwind المخصصة -->
   <script>
@@ -941,11 +175,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       border-radius: 9999px;
     }
   </style>
-<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-10{bottom:2.5rem}.bottom-6{bottom:1.5rem}.left-1\/4{left:25%}.left-6{left:1.5rem}.right-1\/4{right:25%}.top-0{top:0px}.top-10{top:2.5rem}.z-0{z-index:0}.z-10{z-index:10}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.my-3{margin-top:0.75rem;margin-bottom:0.75rem}.mb-1\.5{margin-bottom:0.375rem}.mb-12{margin-bottom:3rem}.mb-14{margin-bottom:3.5rem}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-8{margin-bottom:2rem}.mr-2{margin-right:0.5rem}.mt-1{margin-top:0.25rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mt-8{margin-top:2rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[4\/3\]{aspect-ratio:4/3}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-14{height:3.5rem}.h-16{height:4rem}.h-2\.5{height:0.625rem}.h-20{height:5rem}.h-3{height:0.75rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-80{height:20rem}.h-9{height:2.25rem}.h-96{height:24rem}.h-auto{height:auto}.h-full{height:100%}.max-h-\[480px\]{max-height:480px}.min-h-\[290px\]{min-height:290px}.min-h-screen{min-height:100vh}.w-14{width:3.5rem}.w-16{width:4rem}.w-2\.5{width:0.625rem}.w-3{width:0.75rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-80{width:20rem}.w-96{width:24rem}.w-\[1px\]{width:1px}.w-auto{width:auto}.w-full{width:100%}.w-10{width:2.5rem}.max-w-2xl{max-width:42rem}.max-w-3xl{max-width:48rem}.max-w-6xl{max-width:72rem}.max-w-7xl{max-width:80rem}.max-w-md{max-width:28rem}.max-w-xl{max-width:36rem}.flex-shrink-0{flex-shrink:0}.flex-grow{flex-grow:1}.translate-y-24{--tw-translate-y:6rem;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes ping{75%, 100%{transform:scale(2);opacity:0}}.animate-ping{animation:ping 1s cubic-bezier(0, 0, 0.2, 1) infinite}.cursor-pointer{cursor:pointer}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.justify-around{justify-content:space-around}.gap-1\.5{gap:0.375rem}.gap-10{gap:2.5rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.gap-7{gap:1.75rem}.gap-8{gap:2rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.scroll-smooth{scroll-behavior:smooth}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-y{border-top-width:1px;border-bottom-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-r-2{border-right-width:2px}.border-saudi-gold{--tw-border-opacity:1;border-color:rgb(212 175 55 / var(--tw-border-opacity, 1))}.border-saudi-gold\/15{border-color:rgb(212 175 55 / 0.15)}.border-saudi-gold\/20{border-color:rgb(212 175 55 / 0.2)}.border-saudi-gold\/25{border-color:rgb(212 175 55 / 0.25)}.border-saudi-gold\/30{border-color:rgb(212 175 55 / 0.3)}.border-saudi-gold\/35{border-color:rgb(212 175 55 / 0.35)}.border-saudi-gold\/40{border-color:rgb(212 175 55 / 0.4)}.border-saudi-gold\/45{border-color:rgb(212 175 55 / 0.45)}.border-saudi-gold\/50{border-color:rgb(212 175 55 / 0.5)}.border-saudi-gold\/60{border-color:rgb(212 175 55 / 0.6)}.border-saudi-mint\/30{border-color:rgb(16 185 129 / 0.3)}.border-saudi-mint\/40{border-color:rgb(16 185 129 / 0.4)}.border-saudi-teal\/30{border-color:rgb(0 139 125 / 0.3)}.border-white\/10{border-color:rgb(255 255 255 / 0.1)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/20{border-color:rgb(255 255 255 / 0.2)}.border-white\/25{border-color:rgb(255 255 255 / 0.25)}.bg-\[\#06150E\]{--tw-bg-opacity:1;background-color:rgb(6 21 14 / var(--tw-bg-opacity, 1))}.bg-\[\#06150E\]\/85{background-color:rgb(6 21 14 / 0.85)}.bg-\[\#071D12\]{--tw-bg-opacity:1;background-color:rgb(7 29 18 / var(--tw-bg-opacity, 1))}.bg-amber-900\/40{background-color:rgb(120 53 15 / 0.4)}.bg-black\/25{background-color:rgb(0 0 0 / 0.25)}.bg-black\/30{background-color:rgb(0 0 0 / 0.3)}.bg-black\/40{background-color:rgb(0 0 0 / 0.4)}.bg-emerald-900\/50{background-color:rgb(6 78 59 / 0.5)}.bg-saudi-gold{--tw-bg-opacity:1;background-color:rgb(212 175 55 / var(--tw-bg-opacity, 1))}.bg-saudi-gold\/15{background-color:rgb(212 175 55 / 0.15)}.bg-saudi-gold\/20{background-color:rgb(212 175 55 / 0.2)}.bg-saudi-gold\/30{background-color:rgb(212 175 55 / 0.3)}.bg-saudi-green{--tw-bg-opacity:1;background-color:rgb(0 108 53 / var(--tw-bg-opacity, 1))}.bg-saudi-green\/25{background-color:rgb(0 108 53 / 0.25)}.bg-saudi-green\/30{background-color:rgb(0 108 53 / 0.3)}.bg-saudi-green\/40{background-color:rgb(0 108 53 / 0.4)}.bg-saudi-olive\/60{background-color:rgb(59 77 59 / 0.6)}.bg-sky-900\/50{background-color:rgb(12 74 110 / 0.5)}.bg-teal-900\/50{background-color:rgb(19 78 74 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-white\/30{background-color:rgb(255 255 255 / 0.3)}.bg-white\/5{background-color:rgb(255 255 255 / 0.05)}.bg-gradient-to-b{background-image:linear-gradient(to bottom, var(--tw-gradient-stops))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-l{background-image:linear-gradient(to left, var(--tw-gradient-stops))}.from-\[\#006C35\]{--tw-gradient-from:#006C35 var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 108 53 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-\[\#071D12\]{--tw-gradient-from:#071D12 var(--tw-gradient-from-position);--tw-gradient-to:rgb(7 29 18 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-saudi-emerald\/80{--tw-gradient-from:rgb(10 41 27 / 0.8) var(--tw-gradient-from-position);--tw-gradient-to:rgb(10 41 27 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-saudi-gold{--tw-gradient-from:#D4AF37 var(--tw-gradient-from-position);--tw-gradient-to:rgb(212 175 55 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-saudi-green{--tw-gradient-from:#006C35 var(--tw-gradient-from-position);--tw-gradient-to:rgb(0 108 53 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-\[\#005228\]{--tw-gradient-to:rgb(0 82 40 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #005228 var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-\[\#007A5E\]{--tw-gradient-to:rgb(0 122 94 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #007A5E var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-\[\#0B2D1C\]{--tw-gradient-to:rgb(11 45 28 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #0B2D1C var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-amber-500{--tw-gradient-to:rgb(245 158 11 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #f59e0b var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-\[\#0284C7\]{--tw-gradient-to:#0284C7 var(--tw-gradient-to-position)}.to-\[\#04110A\]{--tw-gradient-to:#04110A var(--tw-gradient-to-position)}.to-\[\#06150E\]\/90{--tw-gradient-to:rgb(6 21 14 / 0.9) var(--tw-gradient-to-position)}.to-\[\#061E12\]{--tw-gradient-to:#061E12 var(--tw-gradient-to-position)}.to-emerald-700{--tw-gradient-to:#047857 var(--tw-gradient-to-position)}.to-saudi-green{--tw-gradient-to:#006C35 var(--tw-gradient-to-position)}.to-yellow-600{--tw-gradient-to:#ca8a04 var(--tw-gradient-to-position)}.p-2\.5{padding:0.625rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-7{padding:1.75rem}.p-5{padding:1.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-7{padding-left:1.75rem;padding-right:1.75rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-20{padding-top:5rem;padding-bottom:5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-2{padding-bottom:0.5rem}.pb-20{padding-bottom:5rem}.pb-3{padding-bottom:0.75rem}.pb-6{padding-bottom:1.5rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-10{padding-top:2.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.pt-6{padding-top:1.5rem}.text-center{text-align:center}.text-right{text-align:right}.font-ruqaa{font-family:Aref Ruqaa, serif}.font-tajawal{font-family:Tajawal, sans-serif}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-6xl{font-size:3.75rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-semibold{font-weight:600}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-\[\#008B7D\]{--tw-text-opacity:1;color:rgb(0 139 125 / var(--tw-text-opacity, 1))}.text-\[\#06150E\]{--tw-text-opacity:1;color:rgb(6 21 14 / var(--tw-text-opacity, 1))}.text-gray-200{--tw-text-opacity:1;color:rgb(229 231 235 / var(--tw-text-opacity, 1))}.text-gray-300{--tw-text-opacity:1;color:rgb(209 213 219 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-saudi-gold{--tw-text-opacity:1;color:rgb(212 175 55 / var(--tw-text-opacity, 1))}.text-saudi-goldLight{--tw-text-opacity:1;color:rgb(243 229 171 / var(--tw-text-opacity, 1))}.text-saudi-green{--tw-text-opacity:1;color:rgb(0 108 53 / var(--tw-text-opacity, 1))}.text-saudi-mint{--tw-text-opacity:1;color:rgb(16 185 129 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-white\/90{color:rgb(255 255 255 / 0.9)}.text-white\/95{color:rgb(255 255 255 / 0.95)}.placeholder-gray-500::placeholder{--tw-placeholder-opacity:1;color:rgb(107 114 128 / var(--tw-placeholder-opacity, 1))}.opacity-0{opacity:0}.opacity-60{opacity:0.6}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_25px_70px_rgba\(0\2c 108\2c 53\2c 0\.45\)\]{--tw-shadow:0 25px 70px rgba(0,108,53,0.45);--tw-shadow-colored:0 25px 70px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-saudi-gold\/20{--tw-shadow-color:rgb(212 175 55 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.shadow-saudi-green\/30{--tw-shadow-color:rgb(0 108 53 / 0.3);--tw-shadow:var(--tw-shadow-colored)}.blur-\[110px\]{--tw-blur:blur(110px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.blur-\[120px\]{--tw-blur:blur(120px);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_10px_25px_rgba\(0\2c 108\2c 53\2c 0\.6\)\]{--tw-drop-shadow:drop-shadow(0 10px 25px rgba(0,108,53,0.6));filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-xl{--tw-backdrop-blur:blur(24px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-500{transition-duration:500ms}.selection\:bg-saudi-green *::selection{--tw-bg-opacity:1;background-color:rgb(0 108 53 / var(--tw-bg-opacity, 1))}.selection\:text-white *::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.selection\:bg-saudi-green::selection{--tw-bg-opacity:1;background-color:rgb(0 108 53 / var(--tw-bg-opacity, 1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:scale-105:hover{--tw-scale-x:1.05;--tw-scale-y:1.05;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:scale-\[1\.02\]:hover{--tw-scale-x:1.02;--tw-scale-y:1.02;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.hover\:bg-amber-400:hover{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.hover\:bg-black\/40:hover{background-color:rgb(0 0 0 / 0.4)}.hover\:bg-emerald-600:hover{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.hover\:bg-saudi-goldLight:hover{--tw-bg-opacity:1;background-color:rgb(243 229 171 / var(--tw-bg-opacity, 1))}.hover\:bg-saudi-green:hover{--tw-bg-opacity:1;background-color:rgb(0 108 53 / var(--tw-bg-opacity, 1))}.hover\:bg-saudi-green\/30:hover{background-color:rgb(0 108 53 / 0.3)}.hover\:bg-saudi-green\/50:hover{background-color:rgb(0 108 53 / 0.5)}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:bg-white\/60:hover{background-color:rgb(255 255 255 / 0.6)}.hover\:from-emerald-600:hover{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.hover\:to-saudi-green:hover{--tw-gradient-to:#006C35 var(--tw-gradient-to-position)}.hover\:text-saudi-gold:hover{--tw-text-opacity:1;color:rgb(212 175 55 / var(--tw-text-opacity, 1))}.focus\:border-saudi-gold:focus{--tw-border-opacity:1;border-color:rgb(212 175 55 / var(--tw-border-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:mx-0{margin-left:0px;margin-right:0px}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:hidden{display:none}.sm\:h-12{height:3rem}.sm\:h-8{height:2rem}.sm\:w-7{width:1.75rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:justify-start{justify-content:flex-start}.sm\:gap-4{gap:1rem}.sm\:p-10{padding:2.5rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-3{padding-left:0.75rem;padding-right:0.75rem}.sm\:px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.sm\:px-4{padding-left:1rem;padding-right:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:px-8{padding-left:2rem;padding-right:2rem}.sm\:text-right{text-align:right}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-6xl{font-size:3.75rem;line-height:1}.sm\:text-7xl{font-size:4.5rem;line-height:1}.sm\:text-\[10px\]{font-size:10px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}}@media (min-width: 768px){.md\:flex-row{flex-direction:row}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:mx-0{margin-left:0px;margin-right:0px}.lg\:flex{display:flex}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.lg\:justify-start{justify-content:flex-start}.lg\:gap-8{gap:2rem}.lg\:p-12{padding:3rem}.lg\:px-8{padding-left:2rem;padding-right:2rem}.lg\:pb-24{padding-bottom:6rem}.lg\:pt-14{padding-top:3.5rem}.lg\:text-right{text-align:right}.lg\:text-3xl{font-size:1.875rem;line-height:2.25rem}.lg\:text-4xl{font-size:2.25rem;line-height:2.5rem}.lg\:text-5xl{font-size:3rem;line-height:1}.lg\:text-7xl{font-size:4.5rem;line-height:1}.lg\:text-8xl{font-size:6rem;line-height:1}}</style></head>
+</head>
 <body class="camo-bg-dark min-h-screen flex flex-col selection:bg-saudi-green selection:text-white">
 
   <!-- كانفاس الجزيئات الذهبية والخضراء التفاعلية في الخلفية -->
-  <canvas id="particles-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-60" width="948" height="828"></canvas>
+  <canvas id="particles-canvas" class="fixed inset-0 pointer-events-none z-0 opacity-60"></canvas>
 
   <!-- إشعار تفاعلي منبثق (بديل alert) -->
   <div id="toast-notification" class="fixed bottom-6 left-6 z-50 transform translate-y-24 opacity-0 transition-all duration-500 pointer-events-none">
@@ -959,68 +193,68 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
   </div>
 
   <!-- الشريط العلوي (Navbar) -->
-  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#06150E]/85 border-b border-saudi-gold/20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-2">
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[#06150E]/90 border-b border-saudi-gold/20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-20 flex flex-wrap items-center justify-between gap-2">
       
       <!-- الهوية البصرية: شعار اعتزاز + شعار وزارة التعليم الرسمي المعتمد -->
-      <div class="flex items-center gap-2.5 sm:gap-4">
+      <div class="flex items-center gap-1.5 sm:gap-4">
         <!-- شارة اعتزاز -->
-        <div class="flex items-center gap-2 bg-white/95 px-2.5 sm:px-3 py-1.5 rounded-xl shadow-md border border-saudi-gold/40">
+        <div class="flex items-center gap-1.5 sm:gap-2 bg-white/95 px-2 sm:px-3 py-1 sm:py-1.5 rounded-xl shadow-md border border-saudi-gold/40">
           <!-- شريط اعتزاز الأخضر -->
-          <svg class="w-6 h-7 sm:w-7 sm:h-8 flex-shrink-0" viewBox="0 0 36 44" fill="none">
-            <path d="M18 4C12 4 8 8.5 8 14C8 19.5 14 24 18 28C22 24 28 19.5 28 14C28 8.5 24 4 18 4ZM18 18C15.5 18 13.5 16 13.5 13.5C13.5 11 15.5 9 18 9C20.5 9 22.5 11 22.5 13.5C22.5 16 20.5 18 18 18Z" fill="#006C35"></path>
-            <path d="M14 25L6 39L12 37L18 29L14 25Z" fill="#006C35"></path>
-            <path d="M22 25L30 39L24 37L18 29L22 25Z" fill="#10B981"></path>
+          <svg class="w-5 h-6 sm:w-7 sm:h-8 flex-shrink-0" viewBox="0 0 36 44" fill="none">
+            <path d="M18 4C12 4 8 8.5 8 14C8 19.5 14 24 18 28C22 24 28 19.5 28 14C28 8.5 24 4 18 4ZM18 18C15.5 18 13.5 16 13.5 13.5C13.5 11 15.5 9 18 9C20.5 9 22.5 11 22.5 13.5C22.5 16 20.5 18 18 18Z" fill="#006C35"/>
+            <path d="M14 25L6 39L12 37L18 29L14 25Z" fill="#006C35"/>
+            <path d="M22 25L30 39L24 37L18 29L22 25Z" fill="#10B981"/>
           </svg>
           <div class="leading-tight">
-            <span class="block font-black text-base sm:text-lg text-[#06150E] tracking-tight">اعتزاز</span>
-            <span class="block text-[9px] sm:text-[10px] font-extrabold tracking-widest text-saudi-green">EATIZAZ</span>
+            <span class="block font-black text-sm sm:text-lg text-[#06150E] tracking-tight">اعتزاز</span>
+            <span class="block text-[8px] sm:text-[10px] font-extrabold tracking-widest text-saudi-green">EATIZAZ</span>
           </div>
         </div>
 
-        <div class="h-9 w-[1px] bg-saudi-gold/30 hidden sm:block"></div>
+        <div class="h-8 w-[1px] bg-saudi-gold/30 hidden sm:block"></div>
 
         <!-- شعار وزارة التعليم الرسمي المرفق -->
-        <div class="flex items-center bg-white/95 px-2.5 sm:px-3.5 py-1 rounded-xl shadow-md border border-saudi-teal/30">
-          <svg class="h-11 sm:h-12 w-auto" viewBox="0 0 220 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار وزارة التعليم">
+        <div class="flex items-center bg-white/95 px-2 sm:px-3.5 py-1 rounded-xl shadow-md border border-saudi-teal/30">
+          <svg class="h-9 sm:h-12 w-auto" viewBox="0 0 220 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار وزارة التعليم">
             <!-- الصف العلوي من الدوائر المتموجة -->
-            <circle cx="24" cy="18" r="6.8" fill="#00897B"></circle>
-            <circle cx="42" cy="20" r="6.4" fill="#00897B"></circle>
-            <circle cx="60" cy="24" r="5.9" fill="#008D7F"></circle>
-            <circle cx="77" cy="29" r="5.4" fill="#009183"></circle>
-            <circle cx="93" cy="36" r="4.8" fill="#009688"></circle>
-            <circle cx="110" cy="45" r="4.2" fill="#009688"></circle>
-            <circle cx="127" cy="36" r="4.8" fill="#009688"></circle>
-            <circle cx="143" cy="29" r="5.4" fill="#009183"></circle>
-            <circle cx="160" cy="24" r="5.9" fill="#008D7F"></circle>
-            <circle cx="178" cy="20" r="6.4" fill="#00897B"></circle>
-            <circle cx="196" cy="18" r="6.8" fill="#00897B"></circle>
+            <circle cx="24" cy="18" r="6.8" fill="#00897B"/>
+            <circle cx="42" cy="20" r="6.4" fill="#00897B"/>
+            <circle cx="60" cy="24" r="5.9" fill="#008D7F"/>
+            <circle cx="77" cy="29" r="5.4" fill="#009183"/>
+            <circle cx="93" cy="36" r="4.8" fill="#009688"/>
+            <circle cx="110" cy="45" r="4.2" fill="#009688"/>
+            <circle cx="127" cy="36" r="4.8" fill="#009688"/>
+            <circle cx="143" cy="29" r="5.4" fill="#009183"/>
+            <circle cx="160" cy="24" r="5.9" fill="#008D7F"/>
+            <circle cx="178" cy="20" r="6.4" fill="#00897B"/>
+            <circle cx="196" cy="18" r="6.8" fill="#00897B"/>
 
             <!-- الصف الأوسط من الدوائر المتموجة -->
-            <circle cx="24" cy="35" r="6.0" fill="#009688"></circle>
-            <circle cx="43" cy="36" r="5.6" fill="#009B8D"></circle>
-            <circle cx="62" cy="39" r="5.1" fill="#00A092"></circle>
-            <circle cx="80" cy="44" r="4.6" fill="#00A597"></circle>
-            <circle cx="96" cy="50" r="4.0" fill="#00AA9C"></circle>
-            <circle cx="110" cy="57" r="3.4" fill="#00AF9F"></circle>
-            <circle cx="124" cy="50" r="4.0" fill="#00AA9C"></circle>
-            <circle cx="140" cy="44" r="4.6" fill="#00A597"></circle>
-            <circle cx="158" cy="39" r="5.1" fill="#00A092"></circle>
-            <circle cx="177" cy="36" r="5.6" fill="#009B8D"></circle>
-            <circle cx="196" cy="35" r="6.0" fill="#009688"></circle>
+            <circle cx="24" cy="35" r="6.0" fill="#009688"/>
+            <circle cx="43" cy="36" r="5.6" fill="#009B8D"/>
+            <circle cx="62" cy="39" r="5.1" fill="#00A092"/>
+            <circle cx="80" cy="44" r="4.6" fill="#00A597"/>
+            <circle cx="96" cy="50" r="4.0" fill="#00AA9C"/>
+            <circle cx="110" cy="57" r="3.4" fill="#00AF9F"/>
+            <circle cx="124" cy="50" r="4.0" fill="#00AA9C"/>
+            <circle cx="140" cy="44" r="4.6" fill="#00A597"/>
+            <circle cx="158" cy="39" r="5.1" fill="#00A092"/>
+            <circle cx="177" cy="36" r="5.6" fill="#009B8D"/>
+            <circle cx="196" cy="35" r="6.0" fill="#009688"/>
 
             <!-- الصف السفلي من الدوائر المتموجة -->
-            <circle cx="25" cy="50" r="5.2" fill="#00A99D"></circle>
-            <circle cx="45" cy="51" r="4.8" fill="#00AE9F"></circle>
-            <circle cx="65" cy="53" r="4.3" fill="#00B3A4"></circle>
-            <circle cx="83" cy="57" r="3.8" fill="#00B8A9"></circle>
-            <circle cx="98" cy="62" r="3.2" fill="#00BDAE"></circle>
-            <circle cx="110" cy="68" r="2.7" fill="#00C2B3"></circle>
-            <circle cx="122" cy="62" r="3.2" fill="#00BDAE"></circle>
-            <circle cx="137" cy="57" r="3.8" fill="#00B8A9"></circle>
-            <circle cx="155" cy="53" r="4.3" fill="#00B3A4"></circle>
-            <circle cx="175" cy="51" r="4.8" fill="#00AE9F"></circle>
-            <circle cx="195" cy="50" r="5.2" fill="#00A99D"></circle>
+            <circle cx="25" cy="50" r="5.2" fill="#00A99D"/>
+            <circle cx="45" cy="51" r="4.8" fill="#00AE9F"/>
+            <circle cx="65" cy="53" r="4.3" fill="#00B3A4"/>
+            <circle cx="83" cy="57" r="3.8" fill="#00B8A9"/>
+            <circle cx="98" cy="62" r="3.2" fill="#00BDAE"/>
+            <circle cx="110" cy="68" r="2.7" fill="#00C2B3"/>
+            <circle cx="122" cy="62" r="3.2" fill="#00BDAE"/>
+            <circle cx="137" cy="57" r="3.8" fill="#00B8A9"/>
+            <circle cx="155" cy="53" r="4.3" fill="#00B3A4"/>
+            <circle cx="175" cy="51" r="4.8" fill="#00AE9F"/>
+            <circle cx="195" cy="50" r="5.2" fill="#00A99D"/>
 
             <!-- نص وزارة التعليم -->
             <text x="110" y="81" text-anchor="middle" fill="#008B7D" font-family="'Cairo', sans-serif" font-weight="900" font-size="16">وزارة التعليم</text>
@@ -1031,7 +265,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       </div>
 
       <!-- روابط التنقل -->
-      <nav class="hidden lg:flex items-center gap-6 text-sm font-bold text-gray-200">
+      <nav class="hidden xl:flex items-center gap-6 text-sm font-bold text-gray-200">
         <a href="#hero" class="hover:text-saudi-gold transition-colors">الرئيسية</a>
         <a href="#gallery" class="hover:text-saudi-gold transition-colors">لوحات اعتزاز</a>
         <a href="#sectors" class="hover:text-saudi-gold transition-colors">حُماة الوطن</a>
@@ -1039,22 +273,53 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <a href="#card-studio" class="hover:text-saudi-gold transition-colors">صمّم بطاقتك</a>
       </nav>
 
-      <!-- أزرار سريعة (تحميل ZIP للمشروع + تحية للجنود) -->
-      <div class="flex items-center gap-2">
-        <button onclick="downloadGitHubZip()" title="تحميل الموقع كملف ZIP جاهز للرفع على GitHub" class="btn-shine bg-white/10 hover:bg-white/20 text-saudi-goldLight border border-saudi-gold/50 px-3 sm:px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg transition-all active:scale-95">
-          <span>📦</span>
-          <span>تحميل ZIP</span>
+      <!-- أزرار سريعة (النشيد الوطني + تحية للجنود) -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- زر تشغيل/إيقاف النشيد الوطني السعودي الرسمي -->
+        <button id="anthem-toggle-btn" onclick="toggleNationalAnthem()" title="تشغيل أو إيقاف النشيد الوطني السعودي الرسمي" class="btn-shine bg-saudi-gold/20 hover:bg-saudi-gold/35 text-saudi-goldLight border border-saudi-gold/60 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg transition-all active:scale-95">
+          <span id="anthem-icon" class="text-sm sm:text-base">🔊</span>
+          <span id="anthem-label" class="hidden md:inline">النشيد الوطني</span>
+          <span id="anthem-bars" class="flex items-end gap-0.5 h-3">
+            <span class="w-0.5 h-1.5 bg-saudi-gold rounded-full animate-pulse"></span>
+            <span class="w-0.5 h-3 bg-saudi-mint rounded-full animate-bounce"></span>
+            <span class="w-0.5 h-2 bg-saudi-gold rounded-full animate-pulse"></span>
+          </span>
         </button>
 
-        <button onclick="sendSalute()" class="btn-shine bg-gradient-to-l from-saudi-green to-emerald-700 hover:from-emerald-600 hover:to-saudi-green text-white border border-saudi-gold/40 px-3.5 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-saudi-green/30 transition-all active:scale-95">
+        <button onclick="sendSalute()" class="btn-shine bg-gradient-to-l from-saudi-green to-emerald-700 hover:from-emerald-600 hover:to-saudi-green text-white border border-saudi-gold/40 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-lg shadow-saudi-green/30 transition-all active:scale-95">
           <span>🫡</span>
-          <span class="hidden sm:inline">أرسل تحية عسكرية</span>
-          <span class="sm:hidden">تحية</span>
-          <span id="salute-badge" class="bg-black/30 text-saudi-goldLight px-2 py-0.5 rounded-full text-xs font-extrabold">1,447</span>
+          <span class="hidden sm:inline">تحية عسكرية</span>
+          <span id="salute-badge" class="bg-black/30 text-saudi-goldLight px-1.5 sm:px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-extrabold">1,447</span>
         </button>
       </div>
     </div>
+
+    <!-- شريط تنقل سفلي مخصص للجوال والتابلت لسهولة الوصول -->
+    <div class="xl:hidden flex items-center justify-around bg-black/40 border-t border-white/10 py-1.5 px-2 text-[11px] sm:text-xs font-bold text-gray-200 overflow-x-auto">
+      <a href="#hero" class="px-2 py-1 hover:text-saudi-gold whitespace-nowrap">الرئيسية</a>
+      <a href="#gallery" class="px-2 py-1 hover:text-saudi-gold whitespace-nowrap">لوحات اعتزاز</a>
+      <a href="#sectors" class="px-2 py-1 hover:text-saudi-gold whitespace-nowrap">حُماة الوطن</a>
+      <a href="#wall" class="px-2 py-1 hover:text-saudi-gold whitespace-nowrap">جدار الفخر</a>
+      <a href="#card-studio" class="px-2 py-1 hover:text-saudi-gold whitespace-nowrap">صمّم بطاقتك</a>
+    </div>
   </header>
+
+  <!-- عنصر الصوت الرسمي للنشيد الوطني السعودي (غناء واضح مع الموسيقى الرسمية) -->
+  <audio id="saudi-anthem-audio" preload="auto" loop playsinline>
+    <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c9/Saudi_Arabian_National_Anthem_%28vocal%29.ogg/Saudi_Arabian_National_Anthem_%28vocal%29.ogg.mp3" type="audio/mpeg">
+    <source src="https://upload.wikimedia.org/wikipedia/commons/c/c9/Saudi_Arabian_National_Anthem_%28vocal%29.ogg" type="audio/ogg">
+    <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9e/National_anthem_of_Saudi_Arabia.ogg/National_anthem_of_Saudi_Arabia.ogg.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- شريط تفاعلي يظهر لتفعيل الصوت بلمسة واحدة إذا حظر المتصفح التشغيل التلقائي -->
+  <div id="audio-unlock-banner" class="relative z-30 bg-gradient-to-l from-saudi-gold via-amber-400 to-yellow-500 text-[#06150E] px-4 py-2.5 text-center shadow-lg">
+    <div class="max-w-4xl mx-auto flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-black">
+      <span>🇸🇦 استمع للنشيد الوطني السعودي الرسمي «سارعي للمجد والعلياء» بصوتٍ واضح مع الموسيقى</span>
+      <button onclick="startNationalAnthem(true)" class="bg-[#06150E] text-saudi-goldLight px-4 py-1.5 rounded-full text-xs font-extrabold shadow hover:scale-105 transition-transform">
+        ▶️ اضغط هنا لتشغيل النشيد الوطني
+      </button>
+    </div>
+  </div>
 
   <!-- المحتوى الرئيسي -->
   <main class="flex-grow relative z-10">
@@ -1081,9 +346,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
               <!-- شعار وزارة التعليم المصغر -->
               <div class="flex items-center gap-1.5">
                 <svg class="h-6 w-auto" viewBox="0 0 110 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="12" cy="9" r="3.4" fill="#00897B"></circle><circle cx="21" cy="10" r="3.2" fill="#00897B"></circle><circle cx="30" cy="12" r="2.9" fill="#008D7F"></circle><circle cx="39" cy="15" r="2.6" fill="#009183"></circle><circle cx="47" cy="18" r="2.3" fill="#009688"></circle><circle cx="55" cy="22" r="2.0" fill="#009688"></circle><circle cx="63" cy="18" r="2.3" fill="#009688"></circle><circle cx="71" cy="15" r="2.6" fill="#009183"></circle><circle cx="80" cy="12" r="2.9" fill="#008D7F"></circle><circle cx="89" cy="10" r="3.2" fill="#00897B"></circle><circle cx="98" cy="9" r="3.4" fill="#00897B"></circle>
-                  <circle cx="12" cy="17" r="3.0" fill="#009688"></circle><circle cx="22" cy="18" r="2.8" fill="#009B8D"></circle><circle cx="31" cy="19.5" r="2.5" fill="#00A092"></circle><circle cx="40" cy="22" r="2.2" fill="#00A597"></circle><circle cx="48" cy="25" r="1.9" fill="#00AA9C"></circle><circle cx="55" cy="28.5" r="1.6" fill="#00AF9F"></circle><circle cx="62" cy="25" r="1.9" fill="#00AA9C"></circle><circle cx="70" cy="22" r="2.2" fill="#00A597"></circle><circle cx="79" cy="19.5" r="2.5" fill="#00A092"></circle><circle cx="88" cy="18" r="2.8" fill="#009B8D"></circle><circle cx="98" cy="17" r="3.0" fill="#009688"></circle>
-                  <circle cx="13" cy="25" r="2.5" fill="#00A99D"></circle><circle cx="23" cy="25.5" r="2.3" fill="#00AE9F"></circle><circle cx="33" cy="26.5" r="2.0" fill="#00B3A4"></circle><circle cx="42" cy="28.5" r="1.8" fill="#00B8A9"></circle><circle cx="49" cy="31" r="1.5" fill="#00BDAE"></circle><circle cx="55" cy="34" r="1.3" fill="#00C2B3"></circle><circle cx="61" cy="31" r="1.5" fill="#00BDAE"></circle><circle cx="68" cy="28.5" r="1.8" fill="#00B8A9"></circle><circle cx="77" cy="26.5" r="2.0" fill="#00B3A4"></circle><circle cx="87" cy="25.5" r="2.3" fill="#00AE9F"></circle><circle cx="97" cy="25" r="2.5" fill="#00A99D"></circle>
+                  <circle cx="12" cy="9" r="3.4" fill="#00897B"/><circle cx="21" cy="10" r="3.2" fill="#00897B"/><circle cx="30" cy="12" r="2.9" fill="#008D7F"/><circle cx="39" cy="15" r="2.6" fill="#009183"/><circle cx="47" cy="18" r="2.3" fill="#009688"/><circle cx="55" cy="22" r="2.0" fill="#009688"/><circle cx="63" cy="18" r="2.3" fill="#009688"/><circle cx="71" cy="15" r="2.6" fill="#009183"/><circle cx="80" cy="12" r="2.9" fill="#008D7F"/><circle cx="89" cy="10" r="3.2" fill="#00897B"/><circle cx="98" cy="9" r="3.4" fill="#00897B"/>
+                  <circle cx="12" cy="17" r="3.0" fill="#009688"/><circle cx="22" cy="18" r="2.8" fill="#009B8D"/><circle cx="31" cy="19.5" r="2.5" fill="#00A092"/><circle cx="40" cy="22" r="2.2" fill="#00A597"/><circle cx="48" cy="25" r="1.9" fill="#00AA9C"/><circle cx="55" cy="28.5" r="1.6" fill="#00AF9F"/><circle cx="62" cy="25" r="1.9" fill="#00AA9C"/><circle cx="70" cy="22" r="2.2" fill="#00A597"/><circle cx="79" cy="19.5" r="2.5" fill="#00A092"/><circle cx="88" cy="18" r="2.8" fill="#009B8D"/><circle cx="98" cy="17" r="3.0" fill="#009688"/>
+                  <circle cx="13" cy="25" r="2.5" fill="#00A99D"/><circle cx="23" cy="25.5" r="2.3" fill="#00AE9F"/><circle cx="33" cy="26.5" r="2.0" fill="#00B3A4"/><circle cx="42" cy="28.5" r="1.8" fill="#00B8A9"/><circle cx="49" cy="31" r="1.5" fill="#00BDAE"/><circle cx="55" cy="34" r="1.3" fill="#00C2B3"/><circle cx="61" cy="31" r="1.5" fill="#00BDAE"/><circle cx="68" cy="28.5" r="1.8" fill="#00B8A9"/><circle cx="77" cy="26.5" r="2.0" fill="#00B3A4"/><circle cx="87" cy="25.5" r="2.3" fill="#00AE9F"/><circle cx="97" cy="25" r="2.5" fill="#00A99D"/>
                 </svg>
                 <span class="text-xs font-black text-[#008B7D]">وزارة التعليم</span>
               </div>
@@ -1118,11 +383,11 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             <!-- الشعار الخطي الرئيسي "يامَال العِز" -->
             <div class="space-y-2">
-              <h1 class="font-ruqaa text-6xl sm:text-7xl lg:text-8xl font-bold leading-tight drop-shadow-[0_10px_25px_rgba(0,108,53,0.6)]">
+              <h1 class="font-ruqaa text-5xl sm:text-7xl lg:text-8xl font-bold leading-tight drop-shadow-[0_10px_25px_rgba(0,108,53,0.6)]">
                 <span class="text-white">يامَال</span>
                 <span class="text-gold-gradient mr-2">العِز</span>
               </h1>
-              <p class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-saudi-mint tracking-wide">
+              <p class="text-lg sm:text-2xl lg:text-3xl font-extrabold text-saudi-mint tracking-wide">
                 يا أبطال الوطن وشعبه.. نردّدها وجنودنا تجسّدها
               </p>
             </div>
@@ -1133,12 +398,12 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             </p>
 
             <!-- أزرار التفاعل الرئيسية -->
-            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-1">
-              <a href="#gallery" class="btn-shine px-7 py-4 rounded-2xl bg-gradient-to-l from-saudi-gold via-amber-500 to-yellow-600 text-[#06150E] font-black text-base shadow-xl shadow-saudi-gold/20 hover:scale-105 transition-transform flex items-center gap-2">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 pt-1">
+              <a href="#gallery" class="btn-shine px-6 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-l from-saudi-gold via-amber-500 to-yellow-600 text-[#06150E] font-black text-sm sm:text-base shadow-xl shadow-saudi-gold/20 hover:scale-105 transition-transform flex items-center justify-center gap-2">
                 <span>استكشف لوحات الفخر</span>
                 <span>⬅️</span>
               </a>
-              <a href="#card-studio" class="px-7 py-4 rounded-2xl glass-card hover:bg-saudi-green/30 text-white font-bold text-base border border-saudi-gold/40 transition-all flex items-center gap-2">
+              <a href="#card-studio" class="px-6 py-3.5 sm:py-4 rounded-2xl glass-card hover:bg-saudi-green/30 text-white font-bold text-sm sm:text-base border border-saudi-gold/40 transition-all flex items-center justify-center gap-2">
                 <span>صمّم بطاقة إهداء للجنود</span>
                 <span>🎖️</span>
               </a>
@@ -1177,7 +442,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
               <!-- حاوية كانفاس علم السعودية -->
               <div id="flag-container" class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-gradient-to-b from-[#071D12] via-[#0B2D1C] to-[#04110A] border border-saudi-gold/25 shadow-inner">
-                <canvas id="saudi-flag-canvas" class="w-full h-full block" width="396" height="297"></canvas>
+                <canvas id="saudi-flag-canvas" class="w-full h-full block"></canvas>
               </div>
 
               <!-- عبارة أسفل العلم -->
@@ -1227,9 +492,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <!-- شعار اعتزاز -->
             <div class="flex items-center gap-3 bg-white/95 px-3.5 py-2 rounded-2xl shadow-md">
               <svg class="w-7 h-8" viewBox="0 0 36 44" fill="none">
-                <path d="M18 4C12 4 8 8.5 8 14C8 19.5 14 24 18 28C22 24 28 19.5 28 14C28 8.5 24 4 18 4ZM18 18C15.5 18 13.5 16 13.5 13.5C13.5 11 15.5 9 18 9C20.5 9 22.5 11 22.5 13.5C22.5 16 20.5 18 18 18Z" fill="#006C35"></path>
-                <path d="M14 25L6 39L12 37L18 29L14 25Z" fill="#006C35"></path>
-                <path d="M22 25L30 39L24 37L18 29L22 25Z" fill="#10B981"></path>
+                <path d="M18 4C12 4 8 8.5 8 14C8 19.5 14 24 18 28C22 24 28 19.5 28 14C28 8.5 24 4 18 4ZM18 18C15.5 18 13.5 16 13.5 13.5C13.5 11 15.5 9 18 9C20.5 9 22.5 11 22.5 13.5C22.5 16 20.5 18 18 18Z" fill="#006C35"/>
+                <path d="M14 25L6 39L12 37L18 29L14 25Z" fill="#006C35"/>
+                <path d="M22 25L30 39L24 37L18 29L22 25Z" fill="#10B981"/>
               </svg>
               <div>
                 <p class="font-black text-[#06150E] text-base leading-none">اعتزاز</p>
@@ -1246,9 +511,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <!-- شعار وزارة التعليم الرسمي المرفق -->
             <div class="flex items-center bg-white/95 px-3.5 py-1.5 rounded-2xl shadow-md">
               <svg class="h-11 w-auto" viewBox="0 0 220 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="24" cy="18" r="6.8" fill="#00897B"></circle><circle cx="42" cy="20" r="6.4" fill="#00897B"></circle><circle cx="60" cy="24" r="5.9" fill="#008D7F"></circle><circle cx="77" cy="29" r="5.4" fill="#009183"></circle><circle cx="93" cy="36" r="4.8" fill="#009688"></circle><circle cx="110" cy="45" r="4.2" fill="#009688"></circle><circle cx="127" cy="36" r="4.8" fill="#009688"></circle><circle cx="143" cy="29" r="5.4" fill="#009183"></circle><circle cx="160" cy="24" r="5.9" fill="#008D7F"></circle><circle cx="178" cy="20" r="6.4" fill="#00897B"></circle><circle cx="196" cy="18" r="6.8" fill="#00897B"></circle>
-                <circle cx="24" cy="35" r="6.0" fill="#009688"></circle><circle cx="43" cy="36" r="5.6" fill="#009B8D"></circle><circle cx="62" cy="39" r="5.1" fill="#00A092"></circle><circle cx="80" cy="44" r="4.6" fill="#00A597"></circle><circle cx="96" cy="50" r="4.0" fill="#00AA9C"></circle><circle cx="110" cy="57" r="3.4" fill="#00AF9F"></circle><circle cx="124" cy="50" r="4.0" fill="#00AA9C"></circle><circle cx="140" cy="44" r="4.6" fill="#00A597"></circle><circle cx="158" cy="39" r="5.1" fill="#00A092"></circle><circle cx="177" cy="36" r="5.6" fill="#009B8D"></circle><circle cx="196" cy="35" r="6.0" fill="#009688"></circle>
-                <circle cx="25" cy="50" r="5.2" fill="#00A99D"></circle><circle cx="45" cy="51" r="4.8" fill="#00AE9F"></circle><circle cx="65" cy="53" r="4.3" fill="#00B3A4"></circle><circle cx="83" cy="57" r="3.8" fill="#00B8A9"></circle><circle cx="98" cy="62" r="3.2" fill="#00BDAE"></circle><circle cx="110" cy="68" r="2.7" fill="#00C2B3"></circle><circle cx="122" cy="62" r="3.2" fill="#00BDAE"></circle><circle cx="137" cy="57" r="3.8" fill="#00B8A9"></circle><circle cx="155" cy="53" r="4.3" fill="#00B3A4"></circle><circle cx="175" cy="51" r="4.8" fill="#00AE9F"></circle><circle cx="195" cy="50" r="5.2" fill="#00A99D"></circle>
+                <circle cx="24" cy="18" r="6.8" fill="#00897B"/><circle cx="42" cy="20" r="6.4" fill="#00897B"/><circle cx="60" cy="24" r="5.9" fill="#008D7F"/><circle cx="77" cy="29" r="5.4" fill="#009183"/><circle cx="93" cy="36" r="4.8" fill="#009688"/><circle cx="110" cy="45" r="4.2" fill="#009688"/><circle cx="127" cy="36" r="4.8" fill="#009688"/><circle cx="143" cy="29" r="5.4" fill="#009183"/><circle cx="160" cy="24" r="5.9" fill="#008D7F"/><circle cx="178" cy="20" r="6.4" fill="#00897B"/><circle cx="196" cy="18" r="6.8" fill="#00897B"/>
+                <circle cx="24" cy="35" r="6.0" fill="#009688"/><circle cx="43" cy="36" r="5.6" fill="#009B8D"/><circle cx="62" cy="39" r="5.1" fill="#00A092"/><circle cx="80" cy="44" r="4.6" fill="#00A597"/><circle cx="96" cy="50" r="4.0" fill="#00AA9C"/><circle cx="110" cy="57" r="3.4" fill="#00AF9F"/><circle cx="124" cy="50" r="4.0" fill="#00AA9C"/><circle cx="140" cy="44" r="4.6" fill="#00A597"/><circle cx="158" cy="39" r="5.1" fill="#00A092"/><circle cx="177" cy="36" r="5.6" fill="#009B8D"/><circle cx="196" cy="35" r="6.0" fill="#009688"/>
+                <circle cx="25" cy="50" r="5.2" fill="#00A99D"/><circle cx="45" cy="51" r="4.8" fill="#00AE9F"/><circle cx="65" cy="53" r="4.3" fill="#00B3A4"/><circle cx="83" cy="57" r="3.8" fill="#00B8A9"/><circle cx="98" cy="62" r="3.2" fill="#00BDAE"/><circle cx="110" cy="68" r="2.7" fill="#00C2B3"/><circle cx="122" cy="62" r="3.2" fill="#00BDAE"/><circle cx="137" cy="57" r="3.8" fill="#00B8A9"/><circle cx="155" cy="53" r="4.3" fill="#00B3A4"/><circle cx="175" cy="51" r="4.8" fill="#00AE9F"/><circle cx="195" cy="50" r="5.2" fill="#00A99D"/>
                 <text x="110" y="81" text-anchor="middle" fill="#008B7D" font-family="'Cairo', sans-serif" font-weight="900" font-size="16">وزارة التعليم</text>
                 <text x="110" y="93" text-anchor="middle" fill="#8A8D8F" font-family="sans-serif" font-weight="700" font-size="9.5" letter-spacing="0.4">Ministry of Education</text>
               </svg>
@@ -1295,18 +560,20 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <div class="flex items-center justify-between mt-8 pt-6 border-t border-white/10">
             <button onclick="prevSlide()" aria-label="اللوحة السابقة" class="group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-saudi-green/25 hover:bg-saudi-green text-white border border-saudi-mint/40 transition-all active:scale-95">
               <svg class="w-6 h-6 text-saudi-mint group-hover:text-white transition-colors" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
               </svg>
               <span class="font-bold text-sm">السابق</span>
             </button>
 
             <!-- مؤشرات النقاط -->
-            <div id="slide-dots" class="flex items-center gap-2"><button aria-label="الانتقال للوحة 1" class="w-8 h-2.5 rounded-full bg-saudi-gold transition-all"></button><button aria-label="الانتقال للوحة 2" class="w-2.5 h-2.5 rounded-full bg-white/30 hover:bg-white/60 transition-all"></button><button aria-label="الانتقال للوحة 3" class="w-2.5 h-2.5 rounded-full bg-white/30 hover:bg-white/60 transition-all"></button><button aria-label="الانتقال للوحة 4" class="w-2.5 h-2.5 rounded-full bg-white/30 hover:bg-white/60 transition-all"></button><button aria-label="الانتقال للوحة 5" class="w-2.5 h-2.5 rounded-full bg-white/30 hover:bg-white/60 transition-all"></button></div>
+            <div id="slide-dots" class="flex items-center gap-2">
+              <!-- تُنشأ برمجياً -->
+            </div>
 
             <button onclick="nextSlide()" aria-label="اللوحة التالية" class="group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-saudi-green/25 hover:bg-saudi-green text-white border border-saudi-mint/40 transition-all active:scale-95">
               <span class="font-bold text-sm">التالي</span>
               <svg class="w-6 h-6 text-saudi-mint group-hover:text-white transition-colors" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
           </div>
@@ -1333,7 +600,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
           
           <!-- بطاقة 1: القوات البرية وحرس الحدود -->
-          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-80 cursor-pointer">
+          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-72 sm:h-80 cursor-pointer">
             <div class="flip-card-inner relative w-full h-full transform-style-3d">
               <!-- الوجه الأمامي -->
               <div class="backface-hidden absolute inset-0 glass-card rounded-3xl p-7 flex flex-col justify-between camo-desert-pattern border border-saudi-gold/30">
@@ -1366,7 +633,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
 
           <!-- بطاقة 2: القوات الجوية والدفاع الجوي -->
-          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-80 cursor-pointer">
+          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-72 sm:h-80 cursor-pointer">
             <div class="flip-card-inner relative w-full h-full transform-style-3d">
               <div class="backface-hidden absolute inset-0 glass-card rounded-3xl p-7 flex flex-col justify-between camo-desert-pattern border border-saudi-gold/30">
                 <div class="flex items-center justify-between">
@@ -1397,7 +664,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
 
           <!-- بطاقة 3: القوات البحرية -->
-          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-80 cursor-pointer">
+          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-72 sm:h-80 cursor-pointer">
             <div class="flip-card-inner relative w-full h-full transform-style-3d">
               <div class="backface-hidden absolute inset-0 glass-card rounded-3xl p-7 flex flex-col justify-between camo-desert-pattern border border-saudi-gold/30">
                 <div class="flex items-center justify-between">
@@ -1428,7 +695,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
 
           <!-- بطاقة 4: وزارة الحرس الوطني -->
-          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-80 cursor-pointer">
+          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-72 sm:h-80 cursor-pointer">
             <div class="flip-card-inner relative w-full h-full transform-style-3d">
               <div class="backface-hidden absolute inset-0 glass-card rounded-3xl p-7 flex flex-col justify-between camo-desert-pattern border border-saudi-gold/30">
                 <div class="flex items-center justify-between">
@@ -1459,7 +726,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
 
           <!-- بطاقة 5: رئاسة أمن الدولة ووزارة الداخلية -->
-          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-80 cursor-pointer">
+          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-72 sm:h-80 cursor-pointer">
             <div class="flip-card-inner relative w-full h-full transform-style-3d">
               <div class="backface-hidden absolute inset-0 glass-card rounded-3xl p-7 flex flex-col justify-between camo-desert-pattern border border-saudi-gold/30">
                 <div class="flex items-center justify-between">
@@ -1490,7 +757,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
 
           <!-- بطاقة 6: مجندات الوطن -->
-          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-80 cursor-pointer">
+          <div onclick="this.classList.toggle('flipped')" class="flip-card perspective-1000 h-72 sm:h-80 cursor-pointer">
             <div class="flip-card-inner relative w-full h-full transform-style-3d">
               <div class="backface-hidden absolute inset-0 glass-card rounded-3xl p-7 flex flex-col justify-between camo-desert-pattern border border-saudi-gold/30">
                 <div class="flex items-center justify-between">
@@ -1551,15 +818,15 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
             <form id="wall-form" onsubmit="addWallMessage(event)" class="space-y-4">
               <div>
                 <label class="block text-xs font-bold text-gray-300 mb-1.5">الاسم الكريم</label>
-                <input type="text" id="sender-name" required="" placeholder="مثال: تركي محمد بالحارث" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-saudi-gold text-sm">
+                <input type="text" id="sender-name" required placeholder="مثال: تركي محمد بالحارث" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-saudi-gold text-sm" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-gray-300 mb-1.5">الصفة / المنطقة (اختياري)</label>
-                <input type="text" id="sender-role" placeholder="مثال: مدرسة المغيرة بن شعبة - نجران" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-saudi-gold text-sm">
+                <input type="text" id="sender-role" placeholder="مثال: مدرسة المغيرة بن شعبة - نجران" class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-saudi-gold text-sm" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-gray-300 mb-1.5">رسالتك لجنود الوطن</label>
-                <textarea id="sender-message" rows="3" required="" placeholder="اكتب كلمات الفخر والدعاء لحماة الوطن..." class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-saudi-gold text-sm"></textarea>
+                <textarea id="sender-message" rows="3" required placeholder="اكتب كلمات الفخر والدعاء لحماة الوطن..." class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/15 text-white placeholder-gray-500 focus:outline-none focus:border-saudi-gold text-sm"></textarea>
               </div>
               <button type="submit" class="btn-shine w-full py-3.5 rounded-xl bg-gradient-to-l from-saudi-green to-emerald-700 hover:from-emerald-600 hover:to-saudi-green text-white font-black text-sm border border-saudi-gold/40 shadow-lg transition-all">
                 نشر الرسالة في جدار الفخر 🇸🇦
@@ -1568,73 +835,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           </div>
 
           <!-- قائمة الرسائل -->
-          <div id="wall-messages-container" class="lg:col-span-7 space-y-4 max-h-[480px] overflow-y-auto pr-1"><div class="glass-card glass-card-hover rounded-2xl p-5 border border-saudi-gold/25">
-          <div class="flex items-start justify-between gap-3 mb-2">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-saudi-green/40 border border-saudi-gold/50 flex items-center justify-center font-black text-saudi-gold text-sm">
-                أ
-              </div>
-              <div>
-                <h4 class="font-bold text-white text-sm">أ. تركي محمد بالحارث</h4>
-                <p class="text-xs text-saudi-mint">موظف إداري - مدرسة المغيرة بن شعبة المتوسطة والثانوية</p>
-              </div>
-            </div>
-            <span class="text-[11px] text-gray-400">مثبّت • مبادرة المدرسة</span>
+          <div id="wall-messages-container" class="lg:col-span-7 space-y-4 max-h-[480px] overflow-y-auto pr-1">
+            <!-- تُملأ برمجياً -->
           </div>
-          <p class="text-gray-200 text-sm leading-relaxed my-3 pr-1 border-r-2 border-saudi-gold/50">
-            يامَال العِز يا أبطال الوطن.. من صرح العلم مدرسة المغيرة بن شعبة نبعث لكم أسمى آيات الفخر والاعتزاز، حفظكم الله وسدّد خطاكم في كل ميدان.
-          </p>
-          <div class="flex items-center justify-end">
-            <button onclick="likeWallMessage(0)" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-white/5 hover:bg-saudi-green/30 text-saudi-goldLight transition-colors">
-              <span>🫡</span>
-              <span>فخر واعتزاز (94)</span>
-            </button>
-          </div>
-        </div><div class="glass-card glass-card-hover rounded-2xl p-5 border border-saudi-gold/25">
-          <div class="flex items-start justify-between gap-3 mb-2">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-saudi-green/40 border border-saudi-gold/50 flex items-center justify-center font-black text-saudi-gold text-sm">
-                أ
-              </div>
-              <div>
-                <h4 class="font-bold text-white text-sm">أ. جمال عبدالله عسيري</h4>
-                <p class="text-xs text-saudi-mint">مدير مدرسة المغيرة بن شعبة المتوسطة والثانوية</p>
-              </div>
-            </div>
-            <span class="text-[11px] text-gray-400">مثبّت • إدارة المدرسة</span>
-          </div>
-          <p class="text-gray-200 text-sm leading-relaxed my-3 pr-1 border-r-2 border-saudi-gold/50">
-            تحية إجلال وتقدير لجنودنا البواسل المرابطين على الثغور، نفخر بتضحياتكم وبطولاتكم التي تصون أمن الوطن واستقراره.
-          </p>
-          <div class="flex items-center justify-end">
-            <button onclick="likeWallMessage(1)" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-white/5 hover:bg-saudi-green/30 text-saudi-goldLight transition-colors">
-              <span>🫡</span>
-              <span>فخر واعتزاز (88)</span>
-            </button>
-          </div>
-        </div><div class="glass-card glass-card-hover rounded-2xl p-5 border border-saudi-gold/25">
-          <div class="flex items-start justify-between gap-3 mb-2">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-saudi-green/40 border border-saudi-gold/50 flex items-center justify-center font-black text-saudi-gold text-sm">
-                م
-              </div>
-              <div>
-                <h4 class="font-bold text-white text-sm">منسوبو وطلاب مدرسة المغيرة بن شعبة</h4>
-                <p class="text-xs text-saudi-mint">الإدارة العامة للتعليم بمنطقة نجران</p>
-              </div>
-            </div>
-            <span class="text-[11px] text-gray-400">منذ ساعة</span>
-          </div>
-          <p class="text-gray-200 text-sm leading-relaxed my-3 pr-1 border-r-2 border-saudi-gold/50">
-            نردّدها في طابورنا الصباحي وكل حين: يا اللّي على عزّ الوطن ساهرين، جزاكم الله عن الإسلام والمسلمين خير الجزاء.
-          </p>
-          <div class="flex items-center justify-end">
-            <button onclick="likeWallMessage(2)" class="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-white/5 hover:bg-saudi-green/30 text-saudi-goldLight transition-colors">
-              <span>🫡</span>
-              <span>فخر واعتزاز (65)</span>
-            </button>
-          </div>
-        </div></div>
 
         </div>
       </div>
@@ -1685,7 +888,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
 
             <div>
               <label class="block text-xs font-bold text-saudi-goldLight mb-2">3. اسم المُهدي (يظهر أسفل البطاقة)</label>
-              <input type="text" id="card-author-input" oninput="renderCardPreview()" value="أ. تركي محمد بالحارث - مدرسة المغيرة بن شعبة" placeholder="اكتب اسمك هنا..." class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/20 text-white text-sm focus:outline-none focus:border-saudi-gold">
+              <input type="text" id="card-author-input" oninput="renderCardPreview()" value="أ. تركي محمد بالحارث - مدرسة المغيرة بن شعبة" placeholder="اكتب اسمك هنا..." class="w-full px-4 py-3 rounded-xl bg-black/40 border border-white/20 text-white text-sm focus:outline-none focus:border-saudi-gold" />
             </div>
 
             <button onclick="downloadGeneratedCard()" class="btn-shine w-full py-4 rounded-2xl bg-gradient-to-l from-saudi-gold via-amber-500 to-yellow-600 text-[#06150E] font-black text-base shadow-xl hover:scale-[1.02] transition-transform flex items-center justify-center gap-2">
@@ -1724,9 +927,9 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
         <div class="flex items-center gap-3">
           <div class="bg-white/95 px-3 py-1 rounded-xl shadow-md">
             <svg class="h-10 w-auto" viewBox="0 0 220 96" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="24" cy="18" r="6.8" fill="#00897B"></circle><circle cx="42" cy="20" r="6.4" fill="#00897B"></circle><circle cx="60" cy="24" r="5.9" fill="#008D7F"></circle><circle cx="77" cy="29" r="5.4" fill="#009183"></circle><circle cx="93" cy="36" r="4.8" fill="#009688"></circle><circle cx="110" cy="45" r="4.2" fill="#009688"></circle><circle cx="127" cy="36" r="4.8" fill="#009688"></circle><circle cx="143" cy="29" r="5.4" fill="#009183"></circle><circle cx="160" cy="24" r="5.9" fill="#008D7F"></circle><circle cx="178" cy="20" r="6.4" fill="#00897B"></circle><circle cx="196" cy="18" r="6.8" fill="#00897B"></circle>
-              <circle cx="24" cy="35" r="6.0" fill="#009688"></circle><circle cx="43" cy="36" r="5.6" fill="#009B8D"></circle><circle cx="62" cy="39" r="5.1" fill="#00A092"></circle><circle cx="80" cy="44" r="4.6" fill="#00A597"></circle><circle cx="96" cy="50" r="4.0" fill="#00AA9C"></circle><circle cx="110" cy="57" r="3.4" fill="#00AF9F"></circle><circle cx="124" cy="50" r="4.0" fill="#00AA9C"></circle><circle cx="140" cy="44" r="4.6" fill="#00A597"></circle><circle cx="158" cy="39" r="5.1" fill="#00A092"></circle><circle cx="177" cy="36" r="5.6" fill="#009B8D"></circle><circle cx="196" cy="35" r="6.0" fill="#009688"></circle>
-              <circle cx="25" cy="50" r="5.2" fill="#00A99D"></circle><circle cx="45" cy="51" r="4.8" fill="#00AE9F"></circle><circle cx="65" cy="53" r="4.3" fill="#00B3A4"></circle><circle cx="83" cy="57" r="3.8" fill="#00B8A9"></circle><circle cx="98" cy="62" r="3.2" fill="#00BDAE"></circle><circle cx="110" cy="68" r="2.7" fill="#00C2B3"></circle><circle cx="122" cy="62" r="3.2" fill="#00BDAE"></circle><circle cx="137" cy="57" r="3.8" fill="#00B8A9"></circle><circle cx="155" cy="53" r="4.3" fill="#00B3A4"></circle><circle cx="175" cy="51" r="4.8" fill="#00AE9F"></circle><circle cx="195" cy="50" r="5.2" fill="#00A99D"></circle>
+              <circle cx="24" cy="18" r="6.8" fill="#00897B"/><circle cx="42" cy="20" r="6.4" fill="#00897B"/><circle cx="60" cy="24" r="5.9" fill="#008D7F"/><circle cx="77" cy="29" r="5.4" fill="#009183"/><circle cx="93" cy="36" r="4.8" fill="#009688"/><circle cx="110" cy="45" r="4.2" fill="#009688"/><circle cx="127" cy="36" r="4.8" fill="#009688"/><circle cx="143" cy="29" r="5.4" fill="#009183"/><circle cx="160" cy="24" r="5.9" fill="#008D7F"/><circle cx="178" cy="20" r="6.4" fill="#00897B"/><circle cx="196" cy="18" r="6.8" fill="#00897B"/>
+              <circle cx="24" cy="35" r="6.0" fill="#009688"/><circle cx="43" cy="36" r="5.6" fill="#009B8D"/><circle cx="62" cy="39" r="5.1" fill="#00A092"/><circle cx="80" cy="44" r="4.6" fill="#00A597"/><circle cx="96" cy="50" r="4.0" fill="#00AA9C"/><circle cx="110" cy="57" r="3.4" fill="#00AF9F"/><circle cx="124" cy="50" r="4.0" fill="#00AA9C"/><circle cx="140" cy="44" r="4.6" fill="#00A597"/><circle cx="158" cy="39" r="5.1" fill="#00A092"/><circle cx="177" cy="36" r="5.6" fill="#009B8D"/><circle cx="196" cy="35" r="6.0" fill="#009688"/>
+              <circle cx="25" cy="50" r="5.2" fill="#00A99D"/><circle cx="45" cy="51" r="4.8" fill="#00AE9F"/><circle cx="65" cy="53" r="4.3" fill="#00B3A4"/><circle cx="83" cy="57" r="3.8" fill="#00B8A9"/><circle cx="98" cy="62" r="3.2" fill="#00BDAE"/><circle cx="110" cy="68" r="2.7" fill="#00C2B3"/><circle cx="122" cy="62" r="3.2" fill="#00BDAE"/><circle cx="137" cy="57" r="3.8" fill="#00B8A9"/><circle cx="155" cy="53" r="4.3" fill="#00B3A4"/><circle cx="175" cy="51" r="4.8" fill="#00AE9F"/><circle cx="195" cy="50" r="5.2" fill="#00A99D"/>
               <text x="110" y="81" text-anchor="middle" fill="#008B7D" font-family="'Cairo', sans-serif" font-weight="900" font-size="16">وزارة التعليم</text>
               <text x="110" y="93" text-anchor="middle" fill="#8A8D8F" font-family="sans-serif" font-weight="700" font-size="9.5" letter-spacing="0.4">Ministry of Education</text>
             </svg>
@@ -1739,7 +942,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       </div>
 
       <!-- شريط توثيق المدرسة والمبادرة في التذييل -->
-      <div class="pt-3 border-t border-white/25 flex flex-col md:flex-row items-center justify-between gap-3 text-center text-xs sm:text-sm font-bold text-white/95">
+      <div class="pt-3 border-t border-white/25 flex flex-col md:flex-row items-center justify-center gap-3 text-center text-xs sm:text-sm font-bold text-white/95">
         <div class="flex flex-wrap items-center justify-center gap-2">
           <span>🏫 مدرسة المغيرة بن شعبة المتوسطة والثانوية</span>
           <span class="hidden sm:inline">•</span>
@@ -1747,16 +950,159 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
           <span class="hidden sm:inline">•</span>
           <span>👔 مدير المدرسة / أ. جمال عبدالله عسيري</span>
         </div>
-        <button onclick="downloadGitHubZip()" class="bg-white text-[#06150E] hover:bg-saudi-goldLight px-4 py-1.5 rounded-full text-xs font-black shadow-md transition-colors flex items-center gap-1.5">
-          <span>📦</span>
-          <span>تحميل حزمة الموقع (ZIP)</span>
-        </button>
       </div>
     </div>
   </footer>
 
   <!-- المنطق البرمجي التفاعلي للموقع -->
   <script>
+    // ==========================================
+    // 0. تشغيل النشيد الوطني السعودي الرسمي (صوت إنشاد واضح مع الموسيقى الرسمية + بديل احتياطي)
+    // ==========================================
+    let isAnthemPlaying = false;
+    let fallbackSynthActive = false;
+    let synthAudioCtx = null;
+    let synthTimer = null;
+    const anthemAudio = document.getElementById('saudi-anthem-audio');
+
+    function updateAnthemUI(playing) {
+      const icon = document.getElementById('anthem-icon');
+      const bars = document.getElementById('anthem-bars');
+      const banner = document.getElementById('audio-unlock-banner');
+      if (icon) icon.textContent = playing ? '🔊' : '🔇';
+      if (bars) bars.style.opacity = playing ? '1' : '0.25';
+      if (playing && banner) banner.classList.add('hidden');
+    }
+
+    // لحن النشيد الوطني السعودي الرسمي كبديل احتياطي فوري إذا حُجب الرابط الخارجي في الشبكة
+    const anthemMelodyNotes = [
+      { f: 392.00, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 440.00, d: 0.45 }, { f: 392.00, d: 0.45 },
+      { f: 523.25, d: 0.90 }, { f: 493.88, d: 0.90 },
+      { f: 392.00, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 440.00, d: 0.45 }, { f: 392.00, d: 0.45 },
+      { f: 587.33, d: 0.90 }, { f: 523.25, d: 0.90 },
+      { f: 392.00, d: 0.45 }, { f: 392.00, d: 0.45 }, { f: 783.99, d: 0.90 }, { f: 659.25, d: 0.90 },
+      { f: 523.25, d: 0.45 }, { f: 493.88, d: 0.45 }, { f: 440.00, d: 0.90 },
+      { f: 698.46, d: 0.45 }, { f: 698.46, d: 0.45 }, { f: 659.25, d: 0.90 }, { f: 523.25, d: 0.90 },
+      { f: 587.33, d: 0.90 }, { f: 523.25, d: 1.30 }
+    ];
+
+    function startFallbackOrchestra(userInitiated) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!synthAudioCtx) synthAudioCtx = new AudioContextClass();
+        if (synthAudioCtx.state === 'suspended') synthAudioCtx.resume();
+
+        fallbackSynthActive = true;
+        isAnthemPlaying = true;
+        updateAnthemUI(true);
+
+        let noteIndex = 0;
+        function playNextNote() {
+          if (!fallbackSynthActive) return;
+          const note = anthemMelodyNotes[noteIndex];
+          const now = synthAudioCtx.currentTime;
+
+          const osc = synthAudioCtx.createOscillator();
+          const subOsc = synthAudioCtx.createOscillator();
+          const gain = synthAudioCtx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(note.f, now);
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(note.f / 2, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.24, now + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + note.d * 0.95);
+
+          osc.connect(gain);
+          subOsc.connect(gain);
+          gain.connect(synthAudioCtx.destination);
+
+          osc.start(now);
+          subOsc.start(now);
+          osc.stop(now + note.d);
+          subOsc.stop(now + note.d);
+
+          noteIndex = (noteIndex + 1) % anthemMelodyNotes.length;
+          synthTimer = setTimeout(playNextNote, note.d * 1000);
+        }
+        playNextNote();
+
+        if (userInitiated) {
+          showToast('النشيد الوطني السعودي 🇸🇦', 'سارعي للمجد والعلياء.. مجّدي لخالق السماء');
+        }
+      } catch (e) {
+        isAnthemPlaying = false;
+        updateAnthemUI(false);
+      }
+    }
+
+    function startNationalAnthem(userInitiated = false) {
+      if (anthemAudio) {
+        anthemAudio.muted = false;
+        anthemAudio.volume = 1.0;
+        const playPromise = anthemAudio.play();
+
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            isAnthemPlaying = true;
+            fallbackSynthActive = false;
+            updateAnthemUI(true);
+            if (userInitiated) {
+              showToast('النشيد الوطني السعودي 🇸🇦', 'سارعي للمجد والعلياء.. صوت واضح مع الموسيقى الرسمية');
+            }
+          }).catch(() => {
+            if (userInitiated) {
+              // إذا تعذر تحميل الملف الخارجي بسبب الشبكة، شغّل النسخة المدمجة فوراً
+              startFallbackOrchestra(true);
+            } else {
+              isAnthemPlaying = false;
+              updateAnthemUI(false);
+              const banner = document.getElementById('audio-unlock-banner');
+              if (banner) banner.classList.remove('hidden');
+            }
+          });
+          return;
+        }
+      }
+      if (userInitiated) startFallbackOrchestra(true);
+    }
+
+    function stopNationalAnthem() {
+      if (anthemAudio) {
+        anthemAudio.pause();
+      }
+      fallbackSynthActive = false;
+      if (synthTimer) clearTimeout(synthTimer);
+      isAnthemPlaying = false;
+      updateAnthemUI(false);
+    }
+
+    function toggleNationalAnthem() {
+      if (isAnthemPlaying) {
+        stopNationalAnthem();
+        showToast('تم إيقاف النشيد الوطني', 'يمكنك إعادة تشغيله في أي وقت من الزر العلوي.');
+      } else {
+        startNationalAnthem(true);
+      }
+    }
+
+    // محاولة التشغيل التلقائي فور فتح الموقع أو عند أول لمسة/نقر على الجوال
+    function setupAutoAnthemOnOpen() {
+      startNationalAnthem(false);
+
+      const unlockEvents = ['click', 'touchstart', 'keydown'];
+      const unlockHandler = () => {
+        if (!isAnthemPlaying) {
+          startNationalAnthem(true);
+        }
+        unlockEvents.forEach(ev => window.removeEventListener(ev, unlockHandler));
+      };
+
+      unlockEvents.forEach(ev => window.addEventListener(ev, unlockHandler, { passive: true }));
+    }
+
     // ==========================================
     // 1. محاكاة علم المملكة العربية السعودية المتموج (HTML5 Canvas)
     // ==========================================
@@ -2358,54 +1704,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
     }
 
     // ==========================================
-    // 5. تحميل حزمة الموقع كملف ZIP جاهز للرفع على GitHub
-    // ==========================================
-    async function downloadGitHubZip() {
-      try {
-        if (typeof JSZip === 'undefined') {
-          // في حال عدم توفر JSZip لأي سبب، يتم تنزيل index.html مباشرة
-          const htmlBlob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html;charset=utf-8' });
-          const fallbackLink = document.createElement('a');
-          fallbackLink.href = URL.createObjectURL(htmlBlob);
-          fallbackLink.download = 'index.html';
-          fallbackLink.click();
-          showToast('تم تنزيل ملف index.html', 'يمكنك رفعه مباشرة إلى مستودع GitHub.');
-          return;
-        }
-
-        const zip = new JSZip();
-        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        zip.file('index.html', fullHtml);
-
-        const readmeContent = `# مبادرة اعتزاز - يامَال العِز 🇸🇦\n\n` +
-          `موقع تفاعلي وطني تمجيداً لجنود الوطن البواسل في المملكة العربية السعودية.\n\n` +
-          `- **الجهة:** الإدارة العامة للتعليم بمنطقة نجران\n` +
-          `- **المدرسة:** مدرسة المغيرة بن شعبة المتوسطة والثانوية\n` +
-          `- **مبادرة الموظف الإداري:** تركي محمد بالحارث\n` +
-          `- **مدير المدرسة:** أ. جمال عبدالله عسيري\n\n` +
-          `## طريقة النشر على GitHub Pages:\n` +
-          `1. ارفع ملف \`index.html\` إلى مستودع GitHub.\n` +
-          `2. افتح إعدادات المستودع (Settings) -> (Pages).\n` +
-          `3. اختر فرع \`main\` واضغط Save ليصبح الموقع متاحاً للجميع.\n`;
-
-        zip.file('README.md', readmeContent);
-
-        const blob = await zip.generateAsync({ type: 'blob' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'eatizaz-yamal-alezz-github.zip';
-        link.click();
-        URL.revokeObjectURL(link.href);
-
-        showToast('تم تحميل ملف ZIP بنجاح 📦', 'يحتوي الملف على index.html و README.md جاهزين للرفع على GitHub.');
-      } catch (err) {
-        console.error(err);
-        showToast('تنبيه', 'حدث خطأ أثناء إنشاء الملف المضغوط، يرجى المحاولة مرة أخرى.');
-      }
-    }
-
-    // ==========================================
-    // 6. نظام الإشعارات التفاعلي وجزيئات الخلفية
+    // 5. نظام الإشعارات التفاعلي وجزيئات الخلفية
     // ==========================================
     let toastTimeout;
     function showToast(title, message) {
@@ -2474,7 +1773,8 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
       renderWallMessages();
       renderCardPreview();
       initParticles();
+      setupAutoAnthemOnOpen();
     });
   </script>
-
-</body></html>
+</body>
+</html>
